@@ -376,17 +376,20 @@ function frogcotheme_ajax_activate_license() {
 	);
 
 	if ( ! empty( $result['valid'] ) ) {
-		$length = strlen( $license_key );
-		$masked = $length > 8 ? substr( $license_key, 0, 4 ) . str_repeat( '•', max( 4, $length - 8 ) ) . substr( $license_key, -4 ) : str_repeat( '•', $length );
+		$masked = frogcotheme_mask_license_key( $license_key );
 
 		update_option(
 			FROGCOTHEME_LICENSE_KEY,
 			array(
+				'license_key'  => $license_key,
 				'key_masked'   => $masked,
 				'status'       => 'active',
 				'activated_at' => gmdate( 'Y-m-d H:i:s' ),
 				'expires_at'   => isset( $result['expires_at'] ) ? sanitize_text_field( (string) $result['expires_at'] ) : '',
-			)
+				'is_lifetime'  => ! empty( $result['is_lifetime'] ),
+				'product'      => isset( $result['product'] ) ? sanitize_text_field( (string) $result['product'] ) : '',
+			),
+			false
 		);
 
 		wp_send_json_success(
@@ -1214,7 +1217,6 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 					</div>
 
 					<?php
-					$api_configured = '' !== frogcotheme_get_license_api_url();
 					$github_repo    = frogcotheme_get_github_repo();
 					$cached_release = get_transient( FROGCOTHEME_UPDATE_CACHE_KEY );
 					$latest_label   = ( is_array( $cached_release ) && ! empty( $cached_release['version'] ) )
@@ -1227,11 +1229,7 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 							<div>
 								<h3><?php esc_html_e( 'Trạng thái kích hoạt', 'frogcotheme' ); ?></h3>
 								<p>
-									<?php if ( $api_configured ) : ?>
-										<?php esc_html_e( 'Nhập mã bản quyền để mở khóa cập nhật tự động và hỗ trợ chính thức.', 'frogcotheme' ); ?>
-									<?php else : ?>
-										<?php esc_html_e( 'Chưa cấu hình máy chủ bản quyền (FROGCOTHEME_LICENSE_API_URL trong wp-config.php).', 'frogcotheme' ); ?>
-									<?php endif; ?>
+									<?php esc_html_e( 'Nhập mã bản quyền để mở khóa cập nhật tự động và hỗ trợ chính thức.', 'frogcotheme' ); ?>
 								</p>
 							</div>
 							<span class="ft-status-pill <?php echo 'active' === $license['status'] ? 'is-active' : 'is-neutral'; ?>" id="ft-license-pill">
@@ -1250,8 +1248,13 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 											esc_html__( 'Kích hoạt lúc: %s UTC', 'frogcotheme' ),
 											esc_html( $license['activated_at'] )
 										);
-										if ( ! empty( $license['expires_at'] ) ) {
+										if ( ! empty( $license['is_lifetime'] ) ) {
+											echo ' &middot; ' . esc_html__( 'Trọn đời (Lifetime)', 'frogcotheme' );
+										} elseif ( ! empty( $license['expires_at'] ) ) {
 											echo ' &middot; ' . esc_html( sprintf( __( 'Hết hạn: %s', 'frogcotheme' ), $license['expires_at'] ) );
+										}
+										if ( ! empty( $license['product'] ) ) {
+											echo ' &middot; ' . esc_html( (string) $license['product'] );
 										}
 										?>
 									</p>
@@ -1270,7 +1273,7 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 									<p class="ft-field__desc"><?php esc_html_e( 'Trạng thái kích hoạt được xác thực trực tuyến qua máy chủ bản quyền.', 'frogcotheme' ); ?></p>
 								</div>
 								<div class="ft-field__control ft-license-row">
-									<input type="text" id="ft-license-input" class="regular-text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" />
+									<input type="text" id="ft-license-input" class="regular-text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" />
 									<button type="button" class="button button-primary" id="ft-license-activate">
 										<?php esc_html_e( 'Kích hoạt', 'frogcotheme' ); ?>
 									</button>

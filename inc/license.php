@@ -1,14 +1,14 @@
 <?php
 /**
- * FrogcoTheme License API client.
+ * FrogcoTheme License API client compatible with thuc.app (/api/v1).
  *
- * Configure FROGCOTHEME_LICENSE_API_URL in wp-config.php to connect to your
- * real licensing server without hard-coding endpoints or secrets in the theme.
+ * Connected endpoints:
+ * - POST {base}/license/activate   { license_key (uuid), domain, plugin_slug, wp_version, plugin_version }
+ * - POST {base}/license/deactivate { license_key (uuid), domain }
+ * - GET  {base}/license/check      ?license_key=<uuid>&domain=<domain>&wp_version=...&plugin_version=...
  *
- * Expected API responses (HTTP 200 JSON):
- * - POST {base}/activate   -> { "valid": true, "message": "...", "expires_at": "YYYY-MM-DD" }
- * - POST {base}/deactivate -> { "success": true, "message": "..." }
- * - POST {base}/check      -> { "valid": true, "status": "active|expired|revoked" }
+ * Override base URL in wp-config.php if needed:
+ *   define( 'FROGCOTHEME_LICENSE_API_URL', 'https://thuc.app/api/v1' );
  *
  * @package FrogcoTheme
  * @since 1.0.0
@@ -18,13 +18,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+define( 'FROGCOTHEME_DEFAULT_LICENSE_API_URL', 'https://thuc.app/api/v1' );
+
 /**
- * Returns the configured License API base URL, or empty string if unconfigured.
+ * Returns the configured License API base URL (without trailing slash).
  *
  * @return string
  */
 function frogcotheme_get_license_api_url() {
-	$url = '';
+	$url = FROGCOTHEME_DEFAULT_LICENSE_API_URL;
+
 	if ( defined( 'FROGCOTHEME_LICENSE_API_URL' ) && is_string( FROGCOTHEME_LICENSE_API_URL ) ) {
 		$url = trim( FROGCOTHEME_LICENSE_API_URL );
 	}
@@ -40,6 +43,39 @@ function frogcotheme_get_license_api_url() {
 }
 
 /**
+ * Normalizes the site domain to match thuc.app LicenseController::normalizeDomain().
+ *
+ * @param string $url Site URL or domain.
+ * @return string
+ */
+function frogcotheme_normalize_domain( $url = '' ) {
+	if ( '' === $url ) {
+		$url = home_url( '/' );
+	}
+
+	$domain = preg_replace( '#^https?://#i', '', trim( $url ) );
+	$domain = preg_replace( '#^www\.#i', '', (string) $domain );
+	$parts  = explode( '/', (string) $domain );
+
+	return rtrim( strtolower( $parts[0] ), '/' );
+}
+
+/**
+ * Masks a UUID license key for safe display in the admin UI.
+ *
+ * @param string $key Raw license key.
+ * @return string
+ */
+function frogcotheme_mask_license_key( $key ) {
+	$length = strlen( $key );
+	if ( $length <= 8 ) {
+		return str_repeat( '•', $length );
+	}
+
+	return substr( $key, 0, 4 ) . str_repeat( '•', max( 4, $length - 8 ) ) . substr( $key, -4 );
+}
+
+/**
  * Returns true when a license is currently marked active locally.
  *
  * @return bool
@@ -50,47 +86,45 @@ function frogcotheme_is_license_active() {
 }
 
 /**
- * Sends a POST JSON request to the License API server.
+ * Sends a POST JSON or GET request to the thuc.app License API.
  *
- * @param string               $endpoint Relative endpoint path (activate|deactivate|check).
- * @param array<string,string> $payload  Request payload.
+ * @param string               $method   HTTP method ('POST' or 'GET').
+ * @param string               $endpoint Relative endpoint path (e.g. 'license/activate').
+ * @param array<string,string> $payload  Body payload for POST or query params for GET.
  * @return array<string,mixed>|WP_Error
  */
-function frogcotheme_license_api_request( $endpoint, $payload ) {
+function frogcotheme_license_api_request( $method, $endpoint, $payload ) {
 	$base_url = frogcotheme_get_license_api_url();
 	if ( '' === $base_url ) {
 		return new WP_Error(
 			'missing_license_api',
-			__( 'Chưa cấu hình FROGCOTHEME_LICENSE_API_URL trong wp-config.php.', 'frogcotheme' )
+			__( 'Chưa cấu hình địa chỉ máy chủ bản quyền.', 'frogcotheme' )
 		);
 	}
 
-	$url = $base_url . '/' . ltrim( $endpoint, '/' );
-
-	$headers = array(
-		'Content-Type' => 'application/json',
-		'Accept'       => 'application/json',
+	$url  = $base_url . '/' . ltrim( $endpoint, '/' );
+	$args = array(
+		'timeout'   => 15,
+		'sslverify' => true,
+		'headers'   => array(
+			'Accept' => 'application/json',
+		),
 	);
 
-	if ( defined( 'FROGCOTHEME_LICENSE_API_KEY' ) && is_string( FROGCOTHEME_LICENSE_API_KEY ) && '' !== FROGCOTHEME_LICENSE_API_KEY ) {
-		$headers['Authorization'] = 'Bearer ' . trim( FROGCOTHEME_LICENSE_API_KEY );
+	if ( 'GET' === strtoupper( $method ) ) {
+		$url      = add_query_arg( $payload, $url );
+		$response = wp_remote_get( $url, $args );
+	} else {
+		$args['headers']['Content-Type'] = 'application/json';
+		$args['body']                    = wp_json_encode( $payload );
+		$response                        = wp_remote_post( $url, $args );
 	}
-
-	$response = wp_remote_post(
-		$url,
-		array(
-			'timeout'   => 15,
-			'sslverify' => true,
-			'headers'   => $headers,
-			'body'      => wp_json_encode( $payload ),
-		)
-	);
 
 	if ( is_wp_error( $response ) ) {
 		return $response;
 	}
 
-	$code = wp_remote_retrieve_response_code( $response );
+	$code = (int) wp_remote_retrieve_response_code( $response );
 	$body = wp_remote_retrieve_body( $response );
 	$data = json_decode( $body, true );
 
@@ -110,27 +144,32 @@ function frogcotheme_license_api_request( $endpoint, $payload ) {
 }
 
 /**
- * Verifies a license key against the configured License API server.
+ * Verifies and activates a UUID license key on thuc.app.
  *
- * @param array{valid: bool, message: string} $result      Current verification result.
- * @param string                              $license_key Submitted license key.
- * @return array{valid: bool, message: string, expires_at?: string}
+ * @param array<string,mixed> $result      Current verification result.
+ * @param string              $license_key Submitted license key.
+ * @return array<string,mixed>
  */
 function frogcotheme_remote_verify_license( $result, $license_key ) {
-	if ( '' === frogcotheme_get_license_api_url() ) {
+	global $wp_version;
+
+	$license_key = trim( $license_key );
+	if ( ! preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $license_key ) ) {
 		return array(
 			'valid'   => false,
-			'message' => __( 'Chưa cấu hình FROGCOTHEME_LICENSE_API_URL trong wp-config.php nên chưa thể xác thực bản quyền trực tuyến.', 'frogcotheme' ),
+			'message' => __( 'Định dạng mã bản quyền không hợp lệ (phải là UUID).', 'frogcotheme' ),
 		);
 	}
 
 	$response = frogcotheme_license_api_request(
-		'activate',
+		'POST',
+		'license/activate',
 		array(
-			'license_key' => $license_key,
-			'site_url'    => home_url( '/' ),
-			'theme'       => get_stylesheet(),
-			'version'     => wp_get_theme()->get( 'Version' ),
+			'license_key'    => $license_key,
+			'domain'         => frogcotheme_normalize_domain(),
+			'plugin_slug'    => get_stylesheet(),
+			'wp_version'     => (string) $wp_version,
+			'plugin_version' => (string) wp_get_theme()->get( 'Version' ),
 		)
 	);
 
@@ -141,43 +180,52 @@ function frogcotheme_remote_verify_license( $result, $license_key ) {
 		);
 	}
 
-	$is_valid = ! empty( $response['valid'] ) && (int) ( $response['_http_code'] ?? 0 ) >= 200 && (int) ( $response['_http_code'] ?? 0 ) < 300;
-	$message  = isset( $response['message'] ) ? sanitize_text_field( (string) $response['message'] ) : '';
+	$http_code = (int) ( $response['_http_code'] ?? 0 );
+	$success   = ! empty( $response['success'] ) && $http_code >= 200 && $http_code < 300;
 
-	if ( $is_valid ) {
-		// Store the license hash (never log plaintext key unnecessarily) for periodic checks.
+	if ( $success ) {
 		set_transient( 'frogcotheme_license_last_check', time(), DAY_IN_SECONDS );
 		return array(
-			'valid'      => true,
-			'message'    => '' !== $message ? $message : __( 'Đã kích hoạt bản quyền thành công.', 'frogcotheme' ),
-			'expires_at' => isset( $response['expires_at'] ) ? sanitize_text_field( (string) $response['expires_at'] ) : '',
+			'valid'       => true,
+			'license_key' => $license_key,
+			'message'     => __( 'Đã kích hoạt bản quyền thành công.', 'frogcotheme' ),
+			'expires_at'  => ! empty( $response['expires_at'] ) ? sanitize_text_field( (string) $response['expires_at'] ) : '',
+			'is_lifetime' => ! empty( $response['is_lifetime'] ),
+			'product'     => ! empty( $response['product'] ) ? sanitize_text_field( (string) $response['product'] ) : '',
 		);
+	}
+
+	$error_msg = '';
+	if ( ! empty( $response['error'] ) ) {
+		$error_msg = sanitize_text_field( (string) $response['error'] );
+	} elseif ( ! empty( $response['message'] ) ) {
+		$error_msg = sanitize_text_field( (string) $response['message'] );
 	}
 
 	return array(
 		'valid'   => false,
-		'message' => '' !== $message ? $message : __( 'Mã bản quyền không hợp lệ hoặc đã hết hạn.', 'frogcotheme' ),
+		'message' => '' !== $error_msg ? $error_msg : __( 'Mã bản quyền không hợp lệ hoặc đã hết hạn.', 'frogcotheme' ),
 	);
 }
 add_filter( 'frogcotheme_verify_license', 'frogcotheme_remote_verify_license', 10, 2 );
 
 /**
- * Notifies the License API server when deactivating a license.
+ * Deactivates the license on thuc.app using the stored UUID key.
  *
- * @param array{key_masked: string, status: string, activated_at: string} $license Current license data.
+ * @param array<string,mixed> $license Current license data.
  */
 function frogcotheme_remote_deactivate_license( $license ) {
-	if ( '' === frogcotheme_get_license_api_url() ) {
+	$license_key = isset( $license['license_key'] ) ? trim( (string) $license['license_key'] ) : '';
+	if ( '' === $license_key || '' === frogcotheme_get_license_api_url() ) {
 		return;
 	}
 
 	frogcotheme_license_api_request(
-		'deactivate',
+		'POST',
+		'license/deactivate',
 		array(
-			'key_masked' => isset( $license['key_masked'] ) ? (string) $license['key_masked'] : '',
-			'site_url'   => home_url( '/' ),
-			'theme'      => get_stylesheet(),
-			'version'    => wp_get_theme()->get( 'Version' ),
+			'license_key' => $license_key,
+			'domain'      => frogcotheme_normalize_domain(),
 		)
 	);
 
@@ -186,7 +234,7 @@ function frogcotheme_remote_deactivate_license( $license ) {
 add_action( 'frogcotheme_deactivate_license', 'frogcotheme_remote_deactivate_license' );
 
 /**
- * Schedules a daily license status check when an API URL is configured.
+ * Schedules a daily license status check when a license is active.
  */
 function frogcotheme_schedule_license_check() {
 	if ( '' === frogcotheme_get_license_api_url() || ! frogcotheme_is_license_active() ) {
@@ -201,21 +249,29 @@ function frogcotheme_schedule_license_check() {
 add_action( 'init', 'frogcotheme_schedule_license_check' );
 
 /**
- * Performs daily remote license status check and revokes local state if invalid.
+ * Performs daily GET /api/v1/license/check and syncs status locally.
  */
 function frogcotheme_run_daily_license_check() {
+	global $wp_version;
+
 	if ( '' === frogcotheme_get_license_api_url() || ! frogcotheme_is_license_active() ) {
 		return;
 	}
 
-	$license  = frogcotheme_get_license_data();
+	$license     = frogcotheme_get_license_data();
+	$license_key = isset( $license['license_key'] ) ? trim( (string) $license['license_key'] ) : '';
+	if ( '' === $license_key ) {
+		return;
+	}
+
 	$response = frogcotheme_license_api_request(
-		'check',
+		'GET',
+		'license/check',
 		array(
-			'key_masked' => isset( $license['key_masked'] ) ? (string) $license['key_masked'] : '',
-			'site_url'   => home_url( '/' ),
-			'theme'      => get_stylesheet(),
-			'version'    => wp_get_theme()->get( 'Version' ),
+			'license_key'    => $license_key,
+			'domain'         => frogcotheme_normalize_domain(),
+			'wp_version'     => (string) $wp_version,
+			'plugin_version' => (string) wp_get_theme()->get( 'Version' ),
 		)
 	);
 
@@ -226,9 +282,13 @@ function frogcotheme_run_daily_license_check() {
 
 	set_transient( 'frogcotheme_license_last_check', time(), DAY_IN_SECONDS );
 
-	if ( array_key_exists( 'valid', $response ) && empty( $response['valid'] ) ) {
-		$license['status'] = 'inactive';
-		update_option( FROGCOTHEME_LICENSE_KEY, $license );
+	if ( array_key_exists( 'valid', $response ) ) {
+		$license['status']      = ! empty( $response['valid'] ) ? 'active' : 'inactive';
+		$license['is_lifetime'] = ! empty( $response['is_lifetime'] );
+		if ( array_key_exists( 'expires_at', $response ) ) {
+			$license['expires_at'] = $response['expires_at'] ? sanitize_text_field( (string) $response['expires_at'] ) : '';
+		}
+		update_option( FROGCOTHEME_LICENSE_KEY, $license, false );
 	}
 }
 add_action( 'frogcotheme_daily_license_check', 'frogcotheme_run_daily_license_check' );
