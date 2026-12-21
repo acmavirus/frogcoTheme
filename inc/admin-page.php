@@ -1151,6 +1151,17 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 
 						<div class="ft-card">
 							<div class="ft-card__head">
+								<h3><?php esc_html_e( 'Trình soạn thảo cổ điển (Classic Mode)', 'frogcotheme' ); ?></h3>
+								<p><?php esc_html_e( 'Tích hợp sẵn Classic Editor và Classic Widgets, không cần cài thêm plugin rời.', 'frogcotheme' ); ?></p>
+							</div>
+							<?php
+							frogcotheme_ui_toggle( 'enable_classic_editor', __( 'Bật Classic Editor', 'frogcotheme' ), __( 'Dùng trình soạn thảo cổ điển cho Bài viết và Trang thay cho Gutenberg.', 'frogcotheme' ), $options['enable_classic_editor'] );
+							frogcotheme_ui_toggle( 'enable_classic_widgets', __( 'Bật Classic Widgets', 'frogcotheme' ), __( 'Dùng giao diện kéo-thả Widget cổ điển tại Giao diện → Widgets.', 'frogcotheme' ), $options['enable_classic_widgets'] );
+							?>
+						</div>
+
+						<div class="ft-card">
+							<div class="ft-card__head">
 								<h3><?php esc_html_e( 'Tối ưu tải trang', 'frogcotheme' ); ?></h3>
 							</div>
 							<?php

@@ -11,6 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once get_theme_file_path( 'inc/options.php' );
+require_once get_theme_file_path( 'inc/classic-mode.php' );
 require_once get_theme_file_path( 'inc/license.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
 require_once get_theme_file_path( 'inc/frontend-hooks.php' );

@@ -90,6 +90,8 @@ function frogcotheme_get_default_options() {
 		'remove_rsd_wlw'         => true,
 		'disable_xmlrpc'         => false,
 		'lazy_load_iframes'      => true,
+		'enable_classic_editor'  => true,
+		'enable_classic_widgets' => true,
 
 		// Custom Code.
 		'custom_css'             => '',
@@ -282,11 +284,13 @@ function frogcotheme_sanitize_settings( $input ) {
 	$output['enable_meta_tags']    = ! empty( $input['enable_meta_tags'] );
 
 	// Performance.
-	$output['disable_emojis']    = ! empty( $input['disable_emojis'] );
-	$output['remove_wp_version'] = ! empty( $input['remove_wp_version'] );
-	$output['remove_rsd_wlw']    = ! empty( $input['remove_rsd_wlw'] );
-	$output['disable_xmlrpc']    = ! empty( $input['disable_xmlrpc'] );
-	$output['lazy_load_iframes'] = ! empty( $input['lazy_load_iframes'] );
+	$output['disable_emojis']         = ! empty( $input['disable_emojis'] );
+	$output['remove_wp_version']      = ! empty( $input['remove_wp_version'] );
+	$output['remove_rsd_wlw']         = ! empty( $input['remove_rsd_wlw'] );
+	$output['disable_xmlrpc']         = ! empty( $input['disable_xmlrpc'] );
+	$output['lazy_load_iframes']      = ! empty( $input['lazy_load_iframes'] );
+	$output['enable_classic_editor']  = ! empty( $input['enable_classic_editor'] );
+	$output['enable_classic_widgets'] = ! empty( $input['enable_classic_widgets'] );
 
 	// Custom Code (require unfiltered_html for raw scripts; strip tags otherwise).
 	$raw_css = isset( $input['custom_css'] ) ? (string) wp_unslash( $input['custom_css'] ) : '';
