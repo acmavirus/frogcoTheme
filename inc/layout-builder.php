@@ -899,6 +899,77 @@ function frogcotheme_ajax_save_builder() {
 add_action( 'wp_ajax_frogcotheme_save_builder', 'frogcotheme_ajax_save_builder' );
 
 /**
+ * AJAX handler: renders live Header/Footer HTML from unsaved builder state for instant iframe preview.
+ */
+function frogcotheme_ajax_preview_builder() {
+	check_ajax_referer( 'frogcotheme_admin_nonce', 'nonce' );
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Không có quyền truy cập.', 'frogcotheme' ) ), 403 );
+	}
+
+	$raw_json = isset( $_POST['builder'] ) ? (string) wp_unslash( $_POST['builder'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	$decoded  = json_decode( $raw_json, true );
+	if ( ! is_array( $decoded ) ) {
+		wp_send_json_error( array( 'message' => __( 'Dữ liệu không hợp lệ.', 'frogcotheme' ) ), 400 );
+	}
+
+	$current = frogcotheme_get_builder_settings();
+	$merged  = $current;
+	if ( isset( $decoded['header']['rows'] ) && is_array( $decoded['header']['rows'] ) ) {
+		foreach ( array( 'top', 'main', 'bottom' ) as $rk ) {
+			if ( isset( $decoded['header']['rows'][ $rk ] ) && is_array( $decoded['header']['rows'][ $rk ] ) ) {
+				$merged['header']['rows'][ $rk ] = array_replace( $current['header']['rows'][ $rk ], $decoded['header']['rows'][ $rk ] );
+			}
+		}
+	}
+	if ( isset( $decoded['footer'] ) && is_array( $decoded['footer'] ) ) {
+		foreach ( array( 'col_titles', 'col_html', 'slots' ) as $fk ) {
+			if ( isset( $decoded['footer'][ $fk ] ) && is_array( $decoded['footer'][ $fk ] ) ) {
+				$merged['footer'][ $fk ] = array_replace( $current['footer'][ $fk ], $decoded['footer'][ $fk ] );
+			}
+		}
+	}
+
+	$sanitized = frogcotheme_sanitize_builder( $merged );
+
+	// Temporarily override builder settings during preview render via option filter.
+	$override = static function () use ( $sanitized ) {
+		return $sanitized;
+	};
+	add_filter( 'pre_option_' . FROGCOTHEME_BUILDER_KEY, $override );
+
+	$header_html = frogcotheme_render_builder_header();
+	$footer_html = frogcotheme_render_builder_footer();
+
+	// Build updated row inline styles CSS.
+	$row_css = '';
+	foreach ( array( 'top', 'main', 'bottom' ) as $row_key ) {
+		$row      = $sanitized['header']['rows'][ $row_key ];
+		$row_css .= sprintf(
+			'.ft-hrow--%1$s{min-height:%2$dpx;background:%3$s;color:%4$s;%5$s%6$s}',
+			esc_attr( $row_key ),
+			(int) $row['height'],
+			esc_attr( $row['bg'] ),
+			esc_attr( $row['color'] ),
+			! empty( $row['border'] ) ? 'border-bottom:1px solid rgba(17,24,39,0.08);' : 'border-bottom:0;',
+			! empty( $row['sticky'] ) ? 'position:sticky;top:0;z-index:50;' : ''
+		);
+	}
+
+	remove_filter( 'pre_option_' . FROGCOTHEME_BUILDER_KEY, $override );
+
+	wp_send_json_success(
+		array(
+			'header' => $header_html,
+			'footer' => $footer_html,
+			'css'    => $row_css,
+		)
+	);
+}
+add_action( 'wp_ajax_frogcotheme_preview_builder', 'frogcotheme_ajax_preview_builder' );
+
+/**
  * AJAX handler: resets Builder settings to defaults.
  */
 function frogcotheme_ajax_reset_builder() {

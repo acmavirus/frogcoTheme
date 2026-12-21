@@ -8,7 +8,7 @@ Description: Block theme chuẩn WordPress 7.0+ (Full Site Editing, theme.json v
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 1.3.5
+Version: 1.4.2
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: frogcotheme
@@ -380,6 +380,72 @@ Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, feature
 	.ft-fbottom__right {
 		justify-content: center;
 		text-align: center;
+	}
+}
+
+/* 4-level HTML5 Content Grid (Section -> Row -> Column -> Element) */
+.ft-section-wrap {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.ft-section-inner {
+	width: 100%;
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--wp--preset--spacing--40, 1.5rem);
+	padding-right: var(--wp--preset--spacing--40, 1.5rem);
+	box-sizing: border-box;
+}
+
+.ft-section-inner--full {
+	max-width: 100%;
+}
+
+.ft-row {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: 24px;
+	width: 100%;
+}
+
+.ft-row + .ft-row {
+	margin-top: 24px;
+}
+
+.ft-col { min-width: 0; box-sizing: border-box; }
+.ft-col--12 { grid-column: span 12; }
+.ft-col--9 { grid-column: span 9; }
+.ft-col--8 { grid-column: span 8; }
+.ft-col--6 { grid-column: span 6; }
+.ft-col--4 { grid-column: span 4; }
+.ft-col--3 { grid-column: span 3; }
+
+.ft-figure {
+	margin: 0;
+}
+
+.ft-figure figcaption {
+	margin-top: 0.45rem;
+	font-size: 0.85rem;
+	color: var(--wp--preset--color--muted);
+	text-align: center;
+}
+
+.ft-card-article__link {
+	font-weight: 600;
+	text-decoration: none;
+	color: var(--wp--preset--color--primary);
+}
+
+@media (max-width: 782px) {
+	.ft-col--9,
+	.ft-col--8,
+	.ft-col--6,
+	.ft-col--4,
+	.ft-col--3 {
+		grid-column: span 12;
 	}
 }
 

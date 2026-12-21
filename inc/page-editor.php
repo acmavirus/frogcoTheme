@@ -1,13 +1,14 @@
 <?php
 /**
- * Per-page & per-post Standalone Content Editor (Flatsome UX Builder style).
+ * Per-page & per-post Standalone 4-level HTML5 Content Editor.
  *
+ * Hierarchy: Section (<section>) -> Row (.ft-row) -> Column (.ft-col) -> Element
  * Route: /wp-admin/admin.php?page=frogcotheme-page-editor&post_id=<ID>
- * Saves compiled HTML5/Gutenberg content directly into wp_posts.post_content
- * and stores block structure in _frogco_builder_blocks post meta.
+ * Saves compiled HTML5 into wp_posts.post_content and JSON tree into
+ * _frogco_builder_blocks post meta.
  *
  * @package FrogcoTheme
- * @since 1.3.0
+ * @since 1.4.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -55,11 +56,7 @@ add_action( 'admin_menu', 'frogcotheme_register_page_editor_route' );
  * @return array<string,string>
  */
 function frogcotheme_add_editor_row_action( $actions, $post ) {
-	if ( ! current_user_can( 'edit_post', $post->ID ) ) {
-		return $actions;
-	}
-
-	if ( ! in_array( $post->post_type, array( 'page', 'post' ), true ) ) {
+	if ( ! current_user_can( 'edit_post', $post->ID ) || ! in_array( $post->post_type, array( 'page', 'post' ), true ) ) {
 		return $actions;
 	}
 
@@ -100,7 +97,7 @@ function frogcotheme_add_editor_admin_bar_node( $wp_admin_bar ) {
 add_action( 'admin_bar_menu', 'frogcotheme_add_editor_admin_bar_node', 85 );
 
 /**
- * Adds a quick-launch metabox inside the classic/block edit screen for Pages and Posts.
+ * Adds a quick-launch metabox inside the edit screen for Pages and Posts.
  */
 function frogcotheme_add_editor_metabox() {
 	foreach ( array( 'page', 'post' ) as $post_type ) {
@@ -127,7 +124,7 @@ function frogcotheme_render_editor_metabox( $post ) {
 	}
 	?>
 	<p style="margin-top:0;color:#4b5563;">
-		<?php esc_html_e( 'Mở trình chỉnh sửa toàn màn hình và lưu trực tiếp vào nội dung trang này.', 'frogcotheme' ); ?>
+		<?php esc_html_e( 'Mở trình chỉnh sửa cấu trúc cây HTML5 toàn màn hình (Section → Row → Column → Element).', 'frogcotheme' ); ?>
 	</p>
 	<a href="<?php echo esc_url( frogcotheme_get_page_editor_url( $post->ID ) ); ?>" class="button button-primary" style="width:100%;text-align:center;background:#16a34a;border-color:#16a34a;">
 		<?php esc_html_e( 'Sửa bằng Frogco Editor', 'frogcotheme' ); ?>
@@ -136,265 +133,417 @@ function frogcotheme_render_editor_metabox( $post ) {
 }
 
 /**
- * Returns allowed content block definitions for the Page/Post Editor.
+ * Returns allowed leaf Element definitions (Level 4).
  *
- * @return array<string, array{label: string, icon: string}>
+ * @return array<string, array{label: string, desc: string, icon: string}>
  */
 function frogcotheme_get_content_block_types() {
 	return array(
-		'hero'     => array( 'label' => __( 'Hero Banner', 'frogcotheme' ), 'icon' => 'dashicons-cover-image' ),
-		'heading'  => array( 'label' => __( 'Tiêu đề', 'frogcotheme' ), 'icon' => 'dashicons-heading' ),
-		'text'     => array( 'label' => __( 'Đoạn văn', 'frogcotheme' ), 'icon' => 'dashicons-editor-paragraph' ),
-		'features' => array( 'label' => __( '3 Tính năng', 'frogcotheme' ), 'icon' => 'dashicons-grid-view' ),
-		'button'   => array( 'label' => __( 'Nút CTA', 'frogcotheme' ), 'icon' => 'dashicons-button' ),
-		'image'    => array( 'label' => __( 'Hình ảnh', 'frogcotheme' ), 'icon' => 'dashicons-format-image' ),
-		'divider'  => array( 'label' => __( 'Đường kẻ', 'frogcotheme' ), 'icon' => 'dashicons-minus' ),
-		'html'     => array( 'label' => __( 'HTML / Shortcode', 'frogcotheme' ), 'icon' => 'dashicons-html' ),
+		'heading' => array( 'label' => __( 'Tiêu đề', 'frogcotheme' ), 'desc' => __( 'Thẻ tiêu đề H2 / H3 / H4', 'frogcotheme' ), 'icon' => 'dashicons-heading' ),
+		'text'    => array( 'label' => __( 'Đoạn văn', 'frogcotheme' ), 'desc' => __( 'Nội dung văn bản / HTML cơ bản', 'frogcotheme' ), 'icon' => 'dashicons-editor-paragraph' ),
+		'image'   => array( 'label' => __( 'Hình ảnh', 'frogcotheme' ), 'desc' => __( 'Ảnh kèm alt text và chú thích', 'frogcotheme' ), 'icon' => 'dashicons-format-image' ),
+		'button'  => array( 'label' => __( 'Nút CTA', 'frogcotheme' ), 'desc' => __( 'Nút bấm liên kết hành động', 'frogcotheme' ), 'icon' => 'dashicons-button' ),
+		'card'    => array( 'label' => __( 'Thẻ Article', 'frogcotheme' ), 'desc' => __( 'Khối nội dung độc lập <article>', 'frogcotheme' ), 'icon' => 'dashicons-id-alt' ),
+		'divider' => array( 'label' => __( 'Đường kẻ', 'frogcotheme' ), 'desc' => __( 'Phân cách nội dung <hr>', 'frogcotheme' ), 'icon' => 'dashicons-minus' ),
+		'html'    => array( 'label' => __( 'HTML / Shortcode', 'frogcotheme' ), 'desc' => __( 'Mã HTML hoặc shortcode WordPress', 'frogcotheme' ), 'icon' => 'dashicons-html' ),
 	);
 }
 
 /**
- * Sanitizes a list of content blocks.
+ * Sanitizes a single leaf element node.
  *
- * @param mixed $blocks Raw decoded blocks array.
- * @return array<int, array<string, mixed>>
+ * @param mixed $el Raw element node.
+ * @return array<string,mixed>|null
  */
-function frogcotheme_sanitize_content_blocks( $blocks ) {
-	if ( ! is_array( $blocks ) ) {
-		return array();
+function frogcotheme_sanitize_leaf_element( $el ) {
+	if ( ! is_array( $el ) || empty( $el['type'] ) ) {
+		return null;
 	}
 
 	$allowed = array_keys( frogcotheme_get_content_block_types() );
-	$clean   = array();
-
-	foreach ( $blocks as $block ) {
-		if ( ! is_array( $block ) || empty( $block['type'] ) ) {
-			continue;
-		}
-		$type = sanitize_key( (string) $block['type'] );
-		if ( ! in_array( $type, $allowed, true ) ) {
-			continue;
-		}
-
-		$data = isset( $block['data'] ) && is_array( $block['data'] ) ? $block['data'] : array();
-		switch ( $type ) {
-			case 'hero':
-				$clean[] = array(
-					'type' => 'hero',
-					'data' => array(
-						'title'    => sanitize_text_field( (string) ( $data['title'] ?? '' ) ),
-						'subtitle' => sanitize_textarea_field( (string) ( $data['subtitle'] ?? '' ) ),
-						'cta_text' => sanitize_text_field( (string) ( $data['cta_text'] ?? '' ) ),
-						'cta_url'  => esc_url_raw( trim( (string) ( $data['cta_url'] ?? '' ) ) ),
-						'bg'       => sanitize_hex_color( (string) ( $data['bg'] ?? '#F3F4F6' ) ) ?: '#F3F4F6',
-					),
-				);
-				break;
-
-			case 'heading':
-				$level   = in_array( (string) ( $data['level'] ?? 'h2' ), array( 'h2', 'h3', 'h4' ), true ) ? (string) $data['level'] : 'h2';
-				$align   = in_array( (string) ( $data['align'] ?? 'left' ), array( 'left', 'center', 'right' ), true ) ? (string) $data['align'] : 'left';
-				$clean[] = array(
-					'type' => 'heading',
-					'data' => array(
-						'text'  => sanitize_text_field( (string) ( $data['text'] ?? '' ) ),
-						'level' => $level,
-						'align' => $align,
-					),
-				);
-				break;
-
-			case 'text':
-				$clean[] = array(
-					'type' => 'text',
-					'data' => array(
-						'content' => wp_kses_post( (string) ( $data['content'] ?? '' ) ),
-					),
-				);
-				break;
-
-			case 'features':
-				$items = array();
-				for ( $i = 0; $i < 3; $i++ ) {
-					$item    = isset( $data['items'][ $i ] ) && is_array( $data['items'][ $i ] ) ? $data['items'][ $i ] : array();
-					$items[] = array(
-						'title' => sanitize_text_field( (string) ( $item['title'] ?? '' ) ),
-						'desc'  => sanitize_textarea_field( (string) ( $item['desc'] ?? '' ) ),
-					);
-				}
-				$clean[] = array(
-					'type' => 'features',
-					'data' => array( 'items' => $items ),
-				);
-				break;
-
-			case 'button':
-				$align   = in_array( (string) ( $data['align'] ?? 'left' ), array( 'left', 'center', 'right' ), true ) ? (string) $data['align'] : 'left';
-				$clean[] = array(
-					'type' => 'button',
-					'data' => array(
-						'label' => sanitize_text_field( (string) ( $data['label'] ?? '' ) ),
-						'url'   => esc_url_raw( trim( (string) ( $data['url'] ?? '' ) ) ),
-						'align' => $align,
-					),
-				);
-				break;
-
-			case 'image':
-				$clean[] = array(
-					'type' => 'image',
-					'data' => array(
-						'url'     => esc_url_raw( trim( (string) ( $data['url'] ?? '' ) ) ),
-						'alt'     => sanitize_text_field( (string) ( $data['alt'] ?? '' ) ),
-						'caption' => sanitize_text_field( (string) ( $data['caption'] ?? '' ) ),
-					),
-				);
-				break;
-
-			case 'divider':
-				$clean[] = array(
-					'type' => 'divider',
-					'data' => array(),
-				);
-				break;
-
-			case 'html':
-				$raw_html = (string) ( $data['content'] ?? '' );
-				$clean[]  = array(
-					'type' => 'html',
-					'data' => array(
-						'content' => current_user_can( 'unfiltered_html' ) ? $raw_html : wp_kses_post( $raw_html ),
-					),
-				);
-				break;
-		}
+	$type    = sanitize_key( (string) $el['type'] );
+	if ( ! in_array( $type, $allowed, true ) ) {
+		return null;
 	}
 
-	return $clean;
+	$data = isset( $el['data'] ) && is_array( $el['data'] ) ? $el['data'] : array();
+	switch ( $type ) {
+		case 'heading':
+			return array(
+				'type' => 'heading',
+				'data' => array(
+					'text'  => sanitize_text_field( (string) ( $data['text'] ?? '' ) ),
+					'level' => in_array( (string) ( $data['level'] ?? 'h2' ), array( 'h2', 'h3', 'h4' ), true ) ? (string) $data['level'] : 'h2',
+					'align' => in_array( (string) ( $data['align'] ?? 'left' ), array( 'left', 'center', 'right' ), true ) ? (string) $data['align'] : 'left',
+				),
+			);
+
+		case 'text':
+			return array(
+				'type' => 'text',
+				'data' => array(
+					'content' => wp_kses_post( (string) ( $data['content'] ?? '' ) ),
+				),
+			);
+
+		case 'image':
+			return array(
+				'type' => 'image',
+				'data' => array(
+					'url'     => esc_url_raw( trim( (string) ( $data['url'] ?? '' ) ) ),
+					'alt'     => sanitize_text_field( (string) ( $data['alt'] ?? '' ) ),
+					'caption' => sanitize_text_field( (string) ( $data['caption'] ?? '' ) ),
+				),
+			);
+
+		case 'button':
+			return array(
+				'type' => 'button',
+				'data' => array(
+					'label' => sanitize_text_field( (string) ( $data['label'] ?? '' ) ),
+					'url'   => esc_url_raw( trim( (string) ( $data['url'] ?? '' ) ) ),
+					'align' => in_array( (string) ( $data['align'] ?? 'left' ), array( 'left', 'center', 'right' ), true ) ? (string) $data['align'] : 'left',
+				),
+			);
+
+		case 'card':
+			return array(
+				'type' => 'card',
+				'data' => array(
+					'title'    => sanitize_text_field( (string) ( $data['title'] ?? '' ) ),
+					'desc'     => sanitize_textarea_field( (string) ( $data['desc'] ?? '' ) ),
+					'link_lbl' => sanitize_text_field( (string) ( $data['link_lbl'] ?? '' ) ),
+					'link_url' => esc_url_raw( trim( (string) ( $data['link_url'] ?? '' ) ) ),
+				),
+			);
+
+		case 'divider':
+			return array(
+				'type' => 'divider',
+				'data' => array(),
+			);
+
+		case 'html':
+			$raw = (string) ( $data['content'] ?? '' );
+			return array(
+				'type' => 'html',
+				'data' => array(
+					'content' => current_user_can( 'unfiltered_html' ) ? $raw : wp_kses_post( $raw ),
+				),
+			);
+	}
+
+	return null;
 }
 
 /**
- * Compiles structured blocks into clean semantic HTML5 / WordPress post_content.
+ * Sanitizes a full 4-level HTML5 tree: Section -> Row -> Column -> Element.
  *
- * @param array<int, array<string, mixed>> $blocks Sanitized blocks array.
+ * @param mixed $sections Raw tree array.
+ * @return array<int, array<string, mixed>>
+ */
+function frogcotheme_sanitize_tree( $sections ) {
+	if ( ! is_array( $sections ) ) {
+		return array();
+	}
+
+	$allowed_spans = array( 12, 9, 8, 6, 4, 3 );
+	$clean_tree    = array();
+
+	foreach ( $sections as $sec ) {
+		if ( ! is_array( $sec ) || 'section' !== ( $sec['type'] ?? '' ) ) {
+			continue;
+		}
+		$sd   = isset( $sec['data'] ) && is_array( $sec['data'] ) ? $sec['data'] : array();
+		$rows = array();
+
+		foreach ( ( $sec['children'] ?? array() ) as $row ) {
+			if ( ! is_array( $row ) || 'row' !== ( $row['type'] ?? '' ) ) {
+				continue;
+			}
+			$rd   = isset( $row['data'] ) && is_array( $row['data'] ) ? $row['data'] : array();
+			$cols = array();
+
+			foreach ( ( $row['children'] ?? array() ) as $col ) {
+				if ( ! is_array( $col ) || 'col' !== ( $col['type'] ?? '' ) ) {
+					continue;
+				}
+				$cd   = isset( $col['data'] ) && is_array( $col['data'] ) ? $col['data'] : array();
+				$span = (int) ( $cd['span'] ?? 12 );
+				if ( ! in_array( $span, $allowed_spans, true ) ) {
+					$span = 12;
+				}
+
+				$els = array();
+				foreach ( ( $col['children'] ?? array() ) as $el ) {
+					$clean_el = frogcotheme_sanitize_leaf_element( $el );
+					if ( null !== $clean_el ) {
+						$els[] = $clean_el;
+					}
+				}
+
+				$cols[] = array(
+					'type'     => 'col',
+					'data'     => array(
+						'span'    => $span,
+						'align'   => in_array( (string) ( $cd['align'] ?? 'left' ), array( 'left', 'center', 'right' ), true ) ? (string) $cd['align'] : 'left',
+						'bg'      => sanitize_hex_color( (string) ( $cd['bg'] ?? '' ) ) ?: '',
+						'padding' => max( 0, min( 64, (int) ( $cd['padding'] ?? 0 ) ) ),
+					),
+					'children' => $els,
+				);
+			}
+
+			$rows[] = array(
+				'type'     => 'row',
+				'data'     => array(
+					'gap'   => max( 0, min( 64, (int) ( $rd['gap'] ?? 24 ) ) ),
+					'align' => in_array( (string) ( $rd['align'] ?? 'top' ), array( 'top', 'center', 'bottom' ), true ) ? (string) $rd['align'] : 'top',
+				),
+				'children' => $cols,
+			);
+		}
+
+		$clean_tree[] = array(
+			'type'     => 'section',
+			'data'     => array(
+				'label'     => sanitize_text_field( (string) ( $sd['label'] ?? '' ) ),
+				'bg'        => sanitize_hex_color( (string) ( $sd['bg'] ?? '' ) ) ?: '',
+				'color'     => sanitize_hex_color( (string) ( $sd['color'] ?? '' ) ) ?: '',
+				'padding_y' => max( 0, min( 140, (int) ( $sd['padding_y'] ?? 40 ) ) ),
+				'width'     => in_array( (string) ( $sd['width'] ?? 'boxed' ), array( 'boxed', 'full' ), true ) ? (string) $sd['width'] : 'boxed',
+			),
+			'children' => $rows,
+		);
+	}
+
+	return $clean_tree;
+}
+
+/**
+ * Compiles a leaf element to semantic HTML5.
+ *
+ * @param array<string,mixed> $el Sanitized element.
  * @return string
  */
-function frogcotheme_compile_blocks_to_html( $blocks ) {
-	$parts = array();
+function frogcotheme_compile_leaf_to_html( $el ) {
+	$type = $el['type'] ?? '';
+	$d    = isset( $el['data'] ) && is_array( $el['data'] ) ? $el['data'] : array();
 
-	foreach ( $blocks as $block ) {
-		$type = $block['type'] ?? '';
-		$d    = isset( $block['data'] ) && is_array( $block['data'] ) ? $block['data'] : array();
+	switch ( $type ) {
+		case 'heading':
+			$tag   = in_array( $d['level'] ?? 'h2', array( 'h2', 'h3', 'h4' ), true ) ? $d['level'] : 'h2';
+			$align = in_array( $d['align'] ?? 'left', array( 'left', 'center', 'right' ), true ) ? $d['align'] : 'left';
+			return sprintf(
+				'<%1$s style="text-align:%2$s;">%3$s</%1$s>',
+				$tag,
+				esc_attr( $align ),
+				esc_html( (string) ( $d['text'] ?? '' ) )
+			);
 
-		switch ( $type ) {
-			case 'hero':
-				$cta = '';
-				if ( '' !== ( $d['cta_text'] ?? '' ) ) {
-					$cta = sprintf(
-						'<p><a class="wp-element-button ft-hero__cta" href="%1$s">%2$s</a></p>',
-						esc_url( ( $d['cta_url'] ?? '' ) ?: '#' ),
-						esc_html( (string) $d['cta_text'] )
-					);
-				}
-				$subtitle = '' !== ( $d['subtitle'] ?? '' )
-					? '<p class="ft-hero__subtitle">' . esc_html( (string) $d['subtitle'] ) . '</p>'
-					: '';
-				$parts[]  = sprintf(
-					'<section class="ft-section ft-section--hero" style="background:%1$s;padding:3.5rem 2rem;border-radius:var(--ft-radius,6px);">'
-					. '<div class="ft-hero"><h2>%2$s</h2>%3$s%4$s</div></section>',
-					esc_attr( (string) ( $d['bg'] ?? '#F3F4F6' ) ),
-					esc_html( (string) ( $d['title'] ?? '' ) ),
-					$subtitle,
-					$cta
+		case 'text':
+			return wpautop( wp_kses_post( (string) ( $d['content'] ?? '' ) ) );
+
+		case 'image':
+			if ( empty( $d['url'] ) ) {
+				return '';
+			}
+			$cap = '' !== ( $d['caption'] ?? '' ) ? '<figcaption>' . esc_html( (string) $d['caption'] ) . '</figcaption>' : '';
+			return sprintf(
+				'<figure class="ft-figure"><img src="%1$s" alt="%2$s" style="max-width:100%%;height:auto;border-radius:var(--ft-radius,6px);" />%3$s</figure>',
+				esc_url( (string) $d['url'] ),
+				esc_attr( (string) ( $d['alt'] ?? '' ) ),
+				$cap
+			);
+
+		case 'button':
+			if ( empty( $d['label'] ) ) {
+				return '';
+			}
+			$align = in_array( $d['align'] ?? 'left', array( 'left', 'center', 'right' ), true ) ? $d['align'] : 'left';
+			return sprintf(
+				'<p style="text-align:%1$s;"><a class="wp-element-button" href="%2$s">%3$s</a></p>',
+				esc_attr( $align ),
+				esc_url( ( $d['url'] ?? '' ) ?: '#' ),
+				esc_html( (string) $d['label'] )
+			);
+
+		case 'card':
+			$link = '';
+			if ( '' !== ( $d['link_lbl'] ?? '' ) ) {
+				$link = sprintf(
+					'<p><a class="ft-card-article__link" href="%1$s">%2$s &rarr;</a></p>',
+					esc_url( ( $d['link_url'] ?? '' ) ?: '#' ),
+					esc_html( (string) $d['link_lbl'] )
 				);
-				break;
+			}
+			return sprintf(
+				'<article class="ft-feature-card ft-card-article"><h3>%1$s</h3><p>%2$s</p>%3$s</article>',
+				esc_html( (string) ( $d['title'] ?? '' ) ),
+				esc_html( (string) ( $d['desc'] ?? '' ) ),
+				$link
+			);
 
-			case 'heading':
-				$tag     = in_array( $d['level'] ?? 'h2', array( 'h2', 'h3', 'h4' ), true ) ? $d['level'] : 'h2';
-				$align   = in_array( $d['align'] ?? 'left', array( 'left', 'center', 'right' ), true ) ? $d['align'] : 'left';
-				$parts[] = sprintf(
-					'<%1$s style="text-align:%2$s;">%3$s</%1$s>',
-					$tag,
-					esc_attr( $align ),
-					esc_html( (string) ( $d['text'] ?? '' ) )
-				);
-				break;
+		case 'divider':
+			return '<hr class="wp-block-separator" />';
 
-			case 'text':
-				$parts[] = wpautop( wp_kses_post( (string) ( $d['content'] ?? '' ) ) );
-				break;
-
-			case 'features':
-				$cards = '';
-				foreach ( ( $d['items'] ?? array() ) as $item ) {
-					if ( ! is_array( $item ) ) {
-						continue;
-					}
-					$cards .= sprintf(
-						'<article class="ft-feature-card"><h3>%1$s</h3><p>%2$s</p></article>',
-						esc_html( (string) ( $item['title'] ?? '' ) ),
-						esc_html( (string) ( $item['desc'] ?? '' ) )
-					);
-				}
-				$parts[] = '<section class="ft-section ft-section--features" style="padding:1.5rem 0;"><div class="ft-features-grid">' . $cards . '</div></section>';
-				break;
-
-			case 'button':
-				if ( '' !== ( $d['label'] ?? '' ) ) {
-					$align   = in_array( $d['align'] ?? 'left', array( 'left', 'center', 'right' ), true ) ? $d['align'] : 'left';
-					$parts[] = sprintf(
-						'<p style="text-align:%1$s;"><a class="wp-element-button" href="%2$s">%3$s</a></p>',
-						esc_attr( $align ),
-						esc_url( ( $d['url'] ?? '' ) ?: '#' ),
-						esc_html( (string) $d['label'] )
-					);
-				}
-				break;
-
-			case 'image':
-				if ( '' !== ( $d['url'] ?? '' ) ) {
-					$cap     = '' !== ( $d['caption'] ?? '' ) ? '<figcaption>' . esc_html( (string) $d['caption'] ) . '</figcaption>' : '';
-					$parts[] = sprintf(
-						'<figure class="wp-block-image"><img src="%1$s" alt="%2$s" style="max-width:100%;height:auto;border-radius:var(--ft-radius,6px);" />%3$s</figure>',
-						esc_url( (string) $d['url'] ),
-						esc_attr( (string) ( $d['alt'] ?? '' ) ),
-						$cap
-					);
-				}
-				break;
-
-			case 'divider':
-				$parts[] = '<hr class="wp-block-separator" />';
-				break;
-
-			case 'html':
-				$raw     = (string) ( $d['content'] ?? '' );
-				$parts[] = current_user_can( 'unfiltered_html' ) ? $raw : wp_kses_post( $raw );
-				break;
-		}
+		case 'html':
+			$raw = (string) ( $d['content'] ?? '' );
+			return current_user_can( 'unfiltered_html' ) ? $raw : wp_kses_post( $raw );
 	}
 
-	return implode( "\n\n", array_filter( $parts ) );
+	return '';
 }
 
 /**
- * Loads blocks for a post (preserving existing post_content if never edited with Frogco Editor).
+ * Compiles a 4-level tree into semantic HTML5 (<section> -> .ft-row -> .ft-col -> elements).
+ *
+ * @param array<int, array<string, mixed>> $tree Sanitized tree.
+ * @return string
+ */
+function frogcotheme_compile_tree_to_html( $tree ) {
+	$out = array();
+
+	foreach ( $tree as $sec ) {
+		$sd        = $sec['data'] ?? array();
+		$sec_style = 'padding:' . (int) ( $sd['padding_y'] ?? 40 ) . 'px 0;';
+		if ( ! empty( $sd['bg'] ) ) {
+			$sec_style .= 'background:' . $sd['bg'] . ';';
+		}
+		if ( ! empty( $sd['color'] ) ) {
+			$sec_style .= 'color:' . $sd['color'] . ';';
+		}
+		$aria       = ! empty( $sd['label'] ) ? ' aria-label="' . esc_attr( (string) $sd['label'] ) . '"' : '';
+		$inner_cls  = ( 'full' === ( $sd['width'] ?? 'boxed' ) ) ? 'ft-section-inner ft-section-inner--full' : 'ft-section-inner';
+		$rows_html  = '';
+
+		foreach ( ( $sec['children'] ?? array() ) as $row ) {
+			$rd        = $row['data'] ?? array();
+			$gap       = (int) ( $rd['gap'] ?? 24 );
+			$align_map = array(
+				'top'    => 'start',
+				'center' => 'center',
+				'bottom' => 'end',
+			);
+			$va        = $align_map[ $rd['align'] ?? 'top' ] ?? 'start';
+			$cols_html = '';
+
+			foreach ( ( $row['children'] ?? array() ) as $col ) {
+				$cd        = $col['data'] ?? array();
+				$span      = (int) ( $cd['span'] ?? 12 );
+				$col_style = 'text-align:' . esc_attr( (string) ( $cd['align'] ?? 'left' ) ) . ';';
+				if ( ! empty( $cd['bg'] ) ) {
+					$col_style .= 'background:' . esc_attr( (string) $cd['bg'] ) . ';border-radius:var(--ft-radius,6px);';
+				}
+				if ( ! empty( $cd['padding'] ) ) {
+					$col_style .= 'padding:' . (int) $cd['padding'] . 'px;';
+				}
+
+				$els_html = '';
+				foreach ( ( $col['children'] ?? array() ) as $el ) {
+					$els_html .= frogcotheme_compile_leaf_to_html( $el );
+				}
+
+				$cols_html .= sprintf(
+					'<div class="ft-col ft-col--%1$d" style="%2$s">%3$s</div>',
+					$span,
+					esc_attr( $col_style ),
+					$els_html
+				);
+			}
+
+			$rows_html .= sprintf(
+				'<div class="ft-row" style="gap:%1$dpx;align-items:%2$s;">%3$s</div>',
+				$gap,
+				esc_attr( $va ),
+				$cols_html
+			);
+		}
+
+		$out[] = sprintf(
+			'<section class="ft-section-wrap" style="%1$s"%2$s><div class="%3$s">%4$s</div></section>',
+			esc_attr( $sec_style ),
+			$aria,
+			esc_attr( $inner_cls ),
+			$rows_html
+		);
+	}
+
+	return implode( "\n\n", $out );
+}
+
+/**
+ * Loads tree for a post, automatically migrating legacy flat blocks or raw post_content.
  *
  * @param WP_Post $post Post object.
  * @return array<int, array<string, mixed>>
  */
 function frogcotheme_get_post_builder_blocks( $post ) {
 	$saved = get_post_meta( $post->ID, FROGCOTHEME_PAGE_BLOCKS_META, true );
-	if ( is_array( $saved ) ) {
-		return frogcotheme_sanitize_content_blocks( $saved );
+
+	if ( is_array( $saved ) && ! empty( $saved ) ) {
+		// Already 4-level tree format.
+		if ( isset( $saved[0]['type'] ) && 'section' === $saved[0]['type'] ) {
+			return frogcotheme_sanitize_tree( $saved );
+		}
+
+		// Legacy flat blocks: wrap safely into one Section -> Row -> Col(12).
+		$legacy_els = array();
+		foreach ( $saved as $b ) {
+			if ( ! is_array( $b ) || empty( $b['type'] ) ) {
+				continue;
+			}
+			$clean = frogcotheme_sanitize_leaf_element( $b );
+			if ( null !== $clean ) {
+				$legacy_els[] = $clean;
+			}
+		}
+
+		if ( ! empty( $legacy_els ) ) {
+			return array(
+				array(
+					'type'     => 'section',
+					'data'     => array( 'label' => 'Section', 'bg' => '', 'color' => '', 'padding_y' => 32, 'width' => 'boxed' ),
+					'children' => array(
+						array(
+							'type'     => 'row',
+							'data'     => array( 'gap' => 24, 'align' => 'top' ),
+							'children' => array(
+								array(
+									'type'     => 'col',
+									'data'     => array( 'span' => 12, 'align' => 'left', 'bg' => '', 'padding' => 0 ),
+									'children' => $legacy_els,
+								),
+							),
+						),
+					),
+				),
+			);
+		}
 	}
 
 	if ( '' !== trim( (string) $post->post_content ) ) {
 		return array(
 			array(
-				'type' => 'html',
-				'data' => array(
-					'content' => (string) $post->post_content,
+				'type'     => 'section',
+				'data'     => array( 'label' => 'Section', 'bg' => '', 'color' => '', 'padding_y' => 24, 'width' => 'boxed' ),
+				'children' => array(
+					array(
+						'type'     => 'row',
+						'data'     => array( 'gap' => 24, 'align' => 'top' ),
+						'children' => array(
+							array(
+								'type'     => 'col',
+								'data'     => array( 'span' => 12, 'align' => 'left', 'bg' => '', 'padding' => 0 ),
+								'children' => array(
+									array(
+										'type' => 'html',
+										'data' => array( 'content' => (string) $post->post_content ),
+									),
+								),
+							),
+						),
+					),
 				),
 			),
 		);
@@ -404,7 +553,7 @@ function frogcotheme_get_post_builder_blocks( $post ) {
 }
 
 /**
- * AJAX handler: saves Page/Post content directly into wp_posts.post_content.
+ * AJAX handler: saves 4-level HTML5 tree directly into wp_posts.post_content.
  */
 function frogcotheme_ajax_save_page_content() {
 	check_ajax_referer( 'frogcotheme_page_editor_nonce', 'nonce' );
@@ -432,19 +581,37 @@ function frogcotheme_ajax_save_page_content() {
 	}
 
 	if ( 'html' === $edit_mode ) {
-		$raw_html = isset( $_POST['raw_html'] ) ? (string) wp_unslash( $_POST['raw_html'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Filtered below by capability.
+		$raw_html = isset( $_POST['raw_html'] ) ? (string) wp_unslash( $_POST['raw_html'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$content  = current_user_can( 'unfiltered_html' ) ? $raw_html : wp_kses_post( $raw_html );
-		$blocks   = array(
+		$tree     = array(
 			array(
-				'type' => 'html',
-				'data' => array( 'content' => $content ),
+				'type'     => 'section',
+				'data'     => array( 'label' => 'HTML', 'bg' => '', 'color' => '', 'padding_y' => 0, 'width' => 'boxed' ),
+				'children' => array(
+					array(
+						'type'     => 'row',
+						'data'     => array( 'gap' => 0, 'align' => 'top' ),
+						'children' => array(
+							array(
+								'type'     => 'col',
+								'data'     => array( 'span' => 12, 'align' => 'left', 'bg' => '', 'padding' => 0 ),
+								'children' => array(
+									array(
+										'type' => 'html',
+										'data' => array( 'content' => $content ),
+									),
+								),
+							),
+						),
+					),
+				),
 			),
 		);
 	} else {
-		$raw_blocks = isset( $_POST['blocks'] ) ? (string) wp_unslash( $_POST['blocks'] ) : '[]'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in frogcotheme_sanitize_content_blocks().
+		$raw_blocks = isset( $_POST['blocks'] ) ? (string) wp_unslash( $_POST['blocks'] ) : '[]'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$decoded    = json_decode( $raw_blocks, true );
-		$blocks     = frogcotheme_sanitize_content_blocks( $decoded );
-		$content    = frogcotheme_compile_blocks_to_html( $blocks );
+		$tree       = frogcotheme_sanitize_tree( $decoded );
+		$content    = frogcotheme_compile_tree_to_html( $tree );
 	}
 
 	$update_result = wp_update_post(
@@ -461,15 +628,14 @@ function frogcotheme_ajax_save_page_content() {
 		wp_send_json_error( array( 'message' => $update_result->get_error_message() ), 500 );
 	}
 
-	update_post_meta( $post_id, FROGCOTHEME_PAGE_BLOCKS_META, $blocks );
+	update_post_meta( $post_id, FROGCOTHEME_PAGE_BLOCKS_META, $tree );
 
 	wp_send_json_success(
 		array(
 			'message'  => __( 'Đã lưu nội dung trang thành công.', 'frogcotheme' ),
 			'raw_html' => $content,
-			'blocks'   => $blocks,
+			'blocks'   => $tree,
 			'status'   => $status,
-			'saved_at' => current_time( 'H:i:s' ),
 		)
 	);
 }
@@ -496,7 +662,7 @@ function frogcotheme_render_standalone_page_editor() {
 
 	$version     = wp_get_theme()->get( 'Version' );
 	$block_types = frogcotheme_get_content_block_types();
-	$blocks      = frogcotheme_get_post_builder_blocks( $post );
+	$tree        = frogcotheme_get_post_builder_blocks( $post );
 	$preview_url = add_query_arg( array( 'ft_preview' => '1' ), get_permalink( $post_id ) );
 	$back_url    = admin_url( 'page' === $post->post_type ? 'edit.php?post_type=page' : 'edit.php' );
 
@@ -506,7 +672,7 @@ function frogcotheme_render_standalone_page_editor() {
 		'postId'     => $post_id,
 		'previewUrl' => $preview_url,
 		'blockTypes' => $block_types,
-		'blocks'     => $blocks,
+		'blocks'     => $tree,
 		'rawHtml'    => (string) $post->post_content,
 	);
 
@@ -538,8 +704,8 @@ function frogcotheme_render_standalone_page_editor() {
 
 			<div class="ft-studio__modes" role="tablist">
 				<button type="button" class="ft-mode-btn is-active" data-pe-mode="blocks">
-					<span class="dashicons dashicons-block-default" aria-hidden="true"></span>
-					<span><?php esc_html_e( 'Khối', 'frogcotheme' ); ?></span>
+					<span class="dashicons dashicons-networking" aria-hidden="true"></span>
+					<span><?php esc_html_e( 'Cấu trúc cây', 'frogcotheme' ); ?></span>
 				</button>
 				<button type="button" class="ft-mode-btn" data-pe-mode="html">
 					<span class="dashicons dashicons-editor-code" aria-hidden="true"></span>
@@ -573,24 +739,36 @@ function frogcotheme_render_standalone_page_editor() {
 		<!-- Split Workspace -->
 		<div class="ft-studio__workspace">
 			<aside class="ft-studio__inspector">
-				<!-- Blocks Composer -->
+				<!-- Flat Figma/Flatsome Layers + Dedicated Inspector View -->
 				<div id="ft-pe-pane-blocks" class="ft-pe-pane is-active">
-					<div class="ft-card">
-						<div class="ft-card__head">
-							<h3><?php esc_html_e( 'Thêm khối nội dung', 'frogcotheme' ); ?></h3>
-							<p><?php esc_html_e( 'Nhấn để thêm khối vào trang, chỉnh trực tiếp và lưu thật vào WordPress.', 'frogcotheme' ); ?></p>
+					<!-- View 1: Layers Tree -->
+					<div id="ft-pe-view-tree" class="ft-pe-view is-active">
+						<div class="ft-pe-layers-head">
+							<span class="ft-pe-layers-head__title" id="ft-pe-root-title"><?php echo esc_html( $post->post_title ? $post->post_title : __( 'Nội dung trang', 'frogcotheme' ) ); ?></span>
+							<span class="ft-pe-layers-head__count" id="ft-pe-tree-count">0</span>
 						</div>
-						<div class="ft-pe-palette">
-							<?php foreach ( $block_types as $bkey => $bmeta ) : ?>
-								<button type="button" class="ft-chip ft-pe-add-btn" data-add-block="<?php echo esc_attr( $bkey ); ?>">
-									<span class="dashicons <?php echo esc_attr( $bmeta['icon'] ); ?>" aria-hidden="true"></span>
-									<span><?php echo esc_html( $bmeta['label'] ); ?></span>
-								</button>
-							<?php endforeach; ?>
-						</div>
+
+						<div id="ft-pe-block-list" class="ft-pe-layers"></div>
+
+						<button type="button" class="ft-pe-add-trigger" id="ft-pe-open-section-modal">
+							<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>
+							<span><?php esc_html_e( 'Thêm Section', 'frogcotheme' ); ?></span>
+						</button>
 					</div>
 
-					<div id="ft-pe-block-list" class="ft-pe-block-list"></div>
+					<!-- View 2: Focused Inspector (Flatsome style) -->
+					<div id="ft-pe-view-inspector" class="ft-pe-view">
+						<div class="ft-pe-insp-bar">
+							<button type="button" class="ft-pe-insp-back" id="ft-pe-insp-back">
+								<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
+								<span><?php esc_html_e( 'Layers', 'frogcotheme' ); ?></span>
+							</button>
+							<strong id="ft-pe-insp-title" class="ft-pe-insp-title"></strong>
+							<button type="button" class="ft-pe-act" id="ft-pe-insp-dup" title="<?php esc_attr_e( 'Nhân bản node này', 'frogcotheme' ); ?>"><span class="dashicons dashicons-admin-page" style="font-size:13px;width:13px;height:13px;" aria-hidden="true"></span></button>
+							<button type="button" class="ft-pe-act ft-pe-act--del" id="ft-pe-insp-del" title="<?php esc_attr_e( 'Xóa node này', 'frogcotheme' ); ?>">&times;</button>
+						</div>
+						<div id="ft-pe-insp-body" class="ft-pe-insp-body"></div>
+					</div>
 				</div>
 
 				<!-- Raw HTML / Content Mode -->
@@ -598,9 +776,24 @@ function frogcotheme_render_standalone_page_editor() {
 					<div class="ft-card">
 						<div class="ft-card__head">
 							<h3><?php esc_html_e( 'Mã HTML / Nội dung WordPress', 'frogcotheme' ); ?></h3>
-							<p><?php esc_html_e( 'Chỉnh sửa trực tiếp post_content. Lưu ở chế độ này sẽ ghi đè nội dung bài/trang.', 'frogcotheme' ); ?></p>
+							<p><?php esc_html_e( 'Chỉnh sửa trực tiếp post_content.', 'frogcotheme' ); ?></p>
 						</div>
 						<textarea id="ft-pe-raw-html" rows="24" class="ft-pe-raw-textarea"><?php echo esc_textarea( (string) $post->post_content ); ?></textarea>
+					</div>
+				</div>
+
+				<!-- Context-Aware Add Modal (Section / Row / Element) -->
+				<div class="ft-pe-modal" id="ft-pe-element-modal" role="dialog" aria-modal="true" aria-labelledby="ft-pe-modal-title" hidden>
+					<div class="ft-pe-modal__backdrop" data-pe-close-modal></div>
+					<div class="ft-pe-modal__dialog">
+						<div class="ft-pe-modal__head">
+							<h3 id="ft-pe-modal-title"><?php esc_html_e( 'Thêm Element', 'frogcotheme' ); ?></h3>
+							<button type="button" class="ft-pe-modal__close" data-pe-close-modal aria-label="<?php esc_attr_e( 'Đóng', 'frogcotheme' ); ?>">&times;</button>
+						</div>
+						<div class="ft-pe-modal__search">
+							<input type="search" id="ft-pe-modal-search" placeholder="<?php esc_attr_e( 'Tìm nhanh...', 'frogcotheme' ); ?>" autocomplete="off" />
+						</div>
+						<div class="ft-pe-modal__grid" id="ft-pe-modal-grid"></div>
 					</div>
 				</div>
 			</aside>
