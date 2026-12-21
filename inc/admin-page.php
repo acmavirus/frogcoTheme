@@ -1218,11 +1218,22 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 
 					<?php
 					$github_repo    = frogcotheme_get_github_repo();
+					$oauth_url      = frogcotheme_get_oauth_authorize_url();
+					$oauth_notice   = get_transient( 'frogcotheme_oauth_notice_' . get_current_user_id() );
+					if ( is_array( $oauth_notice ) ) {
+						delete_transient( 'frogcotheme_oauth_notice_' . get_current_user_id() );
+					}
 					$cached_release = get_transient( FROGCOTHEME_UPDATE_CACHE_KEY );
 					$latest_label   = ( is_array( $cached_release ) && ! empty( $cached_release['version'] ) )
 						? 'v' . $cached_release['version']
 						: __( 'Chưa kiểm tra', 'frogcotheme' );
 					?>
+
+					<?php if ( is_array( $oauth_notice ) && ! empty( $oauth_notice['message'] ) ) : ?>
+						<div class="notice notice-<?php echo 'success' === ( $oauth_notice['type'] ?? '' ) ? 'success' : 'error'; ?> inline">
+							<p><?php echo esc_html( (string) $oauth_notice['message'] ); ?></p>
+						</div>
+					<?php endif; ?>
 
 					<div class="ft-card">
 						<div class="ft-card__head ft-card__head--row">
@@ -1267,14 +1278,28 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 								</div>
 							</div>
 						<?php else : ?>
+							<?php if ( '' !== $oauth_url ) : ?>
+								<div class="ft-field">
+									<div class="ft-field__info">
+										<span class="ft-field__label"><?php esc_html_e( 'Kích hoạt nhanh', 'frogcotheme' ); ?></span>
+										<p class="ft-field__desc"><?php esc_html_e( 'Đăng nhập tài khoản để tự động nhận và kích hoạt mã bản quyền cho tên miền này.', 'frogcotheme' ); ?></p>
+									</div>
+									<div class="ft-field__control">
+										<a href="<?php echo esc_url( $oauth_url ); ?>" class="button button-primary">
+											<span class="dashicons dashicons-admin-users" aria-hidden="true"></span>
+											<?php esc_html_e( 'Đăng nhập để kích hoạt', 'frogcotheme' ); ?>
+										</a>
+									</div>
+								</div>
+							<?php endif; ?>
 							<div class="ft-field">
 								<div class="ft-field__info">
 									<label class="ft-field__label" for="ft-license-input"><?php esc_html_e( 'Mã kích hoạt', 'frogcotheme' ); ?></label>
-									<p class="ft-field__desc"><?php esc_html_e( 'Trạng thái kích hoạt được xác thực trực tuyến qua máy chủ bản quyền.', 'frogcotheme' ); ?></p>
+									<p class="ft-field__desc"><?php esc_html_e( 'Hoặc nhập thủ công mã bản quyền của bạn.', 'frogcotheme' ); ?></p>
 								</div>
 								<div class="ft-field__control ft-license-row">
 									<input type="text" id="ft-license-input" class="regular-text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" />
-									<button type="button" class="button button-primary" id="ft-license-activate">
+									<button type="button" class="button button-secondary" id="ft-license-activate">
 										<?php esc_html_e( 'Kích hoạt', 'frogcotheme' ); ?>
 									</button>
 								</div>
