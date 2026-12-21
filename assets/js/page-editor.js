@@ -731,6 +731,72 @@
 			.always(function () { $btn.prop('disabled', false); });
 	});
 
+	// Page Templates Library Modal ("Import mẫu").
+	var templates = Array.isArray(cfg.templates) ? cfg.templates : [];
+	var $tplModal = $('#ft-pe-template-modal');
+	var $tplSearch = $('#ft-pe-tpl-search');
+	var $tplMode = $('#ft-pe-tpl-import-mode');
+
+	function openTplModal() {
+		$tplSearch.val('');
+		$('.ft-pe-tpl-card').prop('hidden', false);
+		$tplMode.val(tree.length ? 'replace' : 'replace');
+		$tplModal.prop('hidden', false);
+		setTimeout(function () { $tplSearch.trigger('focus'); }, 25);
+	}
+
+	function closeTplModal() {
+		$tplModal.prop('hidden', true);
+	}
+
+	$('#ft-pe-open-tpl-modal').on('click', openTplModal);
+	$tplModal.on('click', '[data-pe-close-tpl]', closeTplModal);
+	$(document).on('keydown', function (e) {
+		if (e.key === 'Escape' && !$tplModal.prop('hidden')) { closeTplModal(); }
+	});
+
+	$tplSearch.on('input', function () {
+		var q = $(this).val().trim().toLowerCase();
+		$('.ft-pe-tpl-card').each(function () {
+			$(this).prop('hidden', q !== '' && $(this).attr('data-tpl-search').indexOf(q) === -1);
+		});
+	});
+
+	$tplModal.on('click', '[data-import-tpl]', function () {
+		var id = $(this).attr('data-import-tpl');
+		var found = null;
+		for (var i = 0; i < templates.length; i++) {
+			if (templates[i].id === id) { found = templates[i]; break; }
+		}
+		if (!found || !Array.isArray(found.tree)) { return; }
+
+		var cloned = JSON.parse(JSON.stringify(found.tree));
+		var mode = $tplMode.val();
+		if (mode === 'append' && tree.length) {
+			var startIdx = tree.length;
+			tree = tree.concat(cloned);
+			expanded[String(startIdx)] = true;
+		} else {
+			tree = cloned;
+			expanded = {};
+			if (tree.length) {
+				expanded['0'] = true;
+				if (tree[0].children && tree[0].children.length) { expanded['0.0'] = true; }
+			}
+		}
+
+		editMode = 'blocks';
+		$('[data-pe-mode]').removeClass('is-active');
+		$('[data-pe-mode="blocks"]').addClass('is-active');
+		$('.ft-pe-pane').removeClass('is-active');
+		$('#ft-pe-pane-blocks').addClass('is-active');
+
+		closeTplModal();
+		showTreeView();
+		schedulePreview();
+		notify('Đã import mẫu "' + found.name + '". Nhấn "Lưu nội dung" để áp dụng.', 'success');
+	});
+
 	if (tree.length) {
 		expanded['0'] = true;
 		if (tree[0].children && tree[0].children.length) {

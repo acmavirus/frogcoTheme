@@ -663,6 +663,7 @@ function frogcotheme_render_standalone_page_editor() {
 	$version     = wp_get_theme()->get( 'Version' );
 	$block_types = frogcotheme_get_content_block_types();
 	$tree        = frogcotheme_get_post_builder_blocks( $post );
+	$templates   = function_exists( 'frogcotheme_get_page_templates' ) ? frogcotheme_get_page_templates() : array();
 	$preview_url = add_query_arg( array( 'ft_preview' => '1' ), get_permalink( $post_id ) );
 	$back_url    = admin_url( 'page' === $post->post_type ? 'edit.php?post_type=page' : 'edit.php' );
 
@@ -673,6 +674,7 @@ function frogcotheme_render_standalone_page_editor() {
 		'previewUrl' => $preview_url,
 		'blockTypes' => $block_types,
 		'blocks'     => $tree,
+		'templates'  => $templates,
 		'rawHtml'    => (string) $post->post_content,
 	);
 
@@ -727,6 +729,10 @@ function frogcotheme_render_standalone_page_editor() {
 				<a href="<?php echo esc_url( get_permalink( $post_id ) ); ?>" target="_blank" rel="noopener noreferrer" class="ft-studio__icon-btn" title="<?php esc_attr_e( 'Mở trang web', 'frogcotheme' ); ?>">
 					<span class="dashicons dashicons-external" aria-hidden="true"></span>
 				</a>
+				<button type="button" class="ft-studio__reset" id="ft-pe-open-tpl-modal">
+					<span class="dashicons dashicons-layout" style="font-size:14px;width:14px;height:14px;vertical-align:middle;" aria-hidden="true"></span>
+					<span><?php esc_html_e( 'Import mẫu', 'frogcotheme' ); ?></span>
+				</button>
 				<button type="button" class="ft-studio__save" id="ft-pe-save">
 					<span class="dashicons dashicons-saved" aria-hidden="true"></span>
 					<span><?php esc_html_e( 'Lưu nội dung', 'frogcotheme' ); ?></span>
@@ -794,6 +800,46 @@ function frogcotheme_render_standalone_page_editor() {
 							<input type="search" id="ft-pe-modal-search" placeholder="<?php esc_attr_e( 'Tìm nhanh...', 'frogcotheme' ); ?>" autocomplete="off" />
 						</div>
 						<div class="ft-pe-modal__grid" id="ft-pe-modal-grid"></div>
+					</div>
+				</div>
+
+				<!-- Page Templates Import Modal -->
+				<div class="ft-pe-modal" id="ft-pe-template-modal" role="dialog" aria-modal="true" aria-labelledby="ft-pe-tpl-title" hidden>
+					<div class="ft-pe-modal__backdrop" data-pe-close-tpl></div>
+					<div class="ft-pe-modal__dialog ft-pe-modal__dialog--wide">
+						<div class="ft-pe-modal__head">
+							<h3 id="ft-pe-tpl-title"><?php esc_html_e( 'Thư viện mẫu trang', 'frogcotheme' ); ?></h3>
+							<button type="button" class="ft-pe-modal__close" data-pe-close-tpl aria-label="<?php esc_attr_e( 'Đóng', 'frogcotheme' ); ?>">&times;</button>
+						</div>
+						<div class="ft-pe-tpl-bar">
+							<input type="search" id="ft-pe-tpl-search" placeholder="<?php esc_attr_e( 'Tìm mẫu trang...', 'frogcotheme' ); ?>" autocomplete="off" />
+							<label class="ft-pe-tpl-mode">
+								<span><?php esc_html_e( 'Chế độ:', 'frogcotheme' ); ?></span>
+								<select id="ft-pe-tpl-import-mode">
+									<option value="replace"><?php esc_html_e( 'Thay thế nội dung hiện tại', 'frogcotheme' ); ?></option>
+									<option value="append"><?php esc_html_e( 'Chèn thêm xuống cuối', 'frogcotheme' ); ?></option>
+								</select>
+							</label>
+						</div>
+						<div class="ft-pe-tpl-grid" id="ft-pe-tpl-grid">
+							<?php foreach ( $templates as $tpl ) : ?>
+								<div class="ft-pe-tpl-card" data-tpl-search="<?php echo esc_attr( strtolower( $tpl['name'] . ' ' . $tpl['category'] . ' ' . $tpl['desc'] ) ); ?>">
+									<div class="ft-pe-tpl-wire ft-wire--<?php echo esc_attr( $tpl['wireframe'] ); ?>" aria-hidden="true">
+										<span class="w-hero"></span>
+										<span class="w-row"><i></i><i></i><i></i></span>
+										<span class="w-foot"></span>
+									</div>
+									<div class="ft-pe-tpl-info">
+										<span class="ft-pe-tpl-cat"><?php echo esc_html( $tpl['category'] ); ?></span>
+										<strong><?php echo esc_html( $tpl['name'] ); ?></strong>
+										<small><?php echo esc_html( $tpl['desc'] ); ?></small>
+									</div>
+									<button type="button" class="ft-pe-tpl-use" data-import-tpl="<?php echo esc_attr( $tpl['id'] ); ?>">
+										<?php esc_html_e( 'Import mẫu này', 'frogcotheme' ); ?>
+									</button>
+								</div>
+							<?php endforeach; ?>
+						</div>
 					</div>
 				</div>
 			</aside>
