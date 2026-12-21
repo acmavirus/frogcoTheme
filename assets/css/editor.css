@@ -237,13 +237,80 @@ body.ft-studio-body {
 	padding: 10px 0;
 }
 
-.ft-studio__inspector .ft-hbuilder-slots,
-.ft-studio__inspector .ft-preset-grid,
-.ft-studio__inspector .ft-fbuilder-grid[data-cols="2"],
-.ft-studio__inspector .ft-fbuilder-grid[data-cols="3"],
-.ft-studio__inspector .ft-fbuilder-grid[data-cols="4"],
-.ft-studio__inspector .ft-fbuilder-bottom {
-	grid-template-columns: 1fr;
+/* Bottom Dock layout for Header / Footer Studio (Flatsome style) */
+.ft-studio:not(.ft-page-studio) .ft-studio__workspace {
+	display: flex;
+	flex-direction: column-reverse;
+	flex: 1;
+	min-height: 0;
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__canvas {
+	flex: 1;
+	min-height: 220px;
+	padding: 14px 18px;
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector {
+	flex: 0 0 340px;
+	max-height: 46vh;
+	border-right: 0;
+	border-top: 2px solid #cbd5e1;
+	background: #f8fafc;
+	overflow-y: auto;
+	padding: 12px 18px 16px;
+}
+
+/* Keep Header 3-slot rows horizontal & Footer grid horizontal inside bottom dock */
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-card {
+	padding: 12px 14px;
+	margin-bottom: 10px;
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-card__head {
+	margin-bottom: 10px;
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-palette {
+	gap: 6px;
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-dropzone {
+	min-height: 48px;
+	padding: 6px 8px;
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-hbuilder-row {
+	margin-bottom: 8px;
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-hbuilder-slots {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-fbuilder-grid[data-cols="2"] {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-fbuilder-grid[data-cols="3"] {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-fbuilder-grid[data-cols="4"] {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-fbuilder-bottom {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+	.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-hbuilder-slots,
+	.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-fbuilder-grid[data-cols="3"],
+	.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-fbuilder-grid[data-cols="4"],
+	.ft-studio:not(.ft-page-studio) .ft-studio__inspector .ft-fbuilder-bottom {
+		grid-template-columns: 1fr;
+	}
 }
 
 /* Right Preview Canvas */
