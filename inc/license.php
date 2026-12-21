@@ -144,6 +144,25 @@ function frogcotheme_license_api_request( $method, $endpoint, $payload ) {
 }
 
 /**
+ * Returns the product slug registered on thuc.app for this theme.
+ *
+ * @return string
+ */
+function frogcotheme_get_product_slug() {
+	$slug = get_stylesheet();
+	if ( defined( 'FROGCOTHEME_PRODUCT_SLUG' ) && is_string( FROGCOTHEME_PRODUCT_SLUG ) && '' !== trim( FROGCOTHEME_PRODUCT_SLUG ) ) {
+		$slug = trim( FROGCOTHEME_PRODUCT_SLUG );
+	}
+
+	/**
+	 * Filters the product slug sent to thuc.app OAuth and License API.
+	 *
+	 * @param string $slug Product slug.
+	 */
+	return (string) apply_filters( 'frogcotheme_product_slug', $slug );
+}
+
+/**
  * Verifies and activates a UUID license key on thuc.app.
  *
  * @param array<string,mixed> $result      Current verification result.
@@ -167,7 +186,7 @@ function frogcotheme_remote_verify_license( $result, $license_key ) {
 		array(
 			'license_key'    => $license_key,
 			'domain'         => frogcotheme_normalize_domain(),
-			'plugin_slug'    => get_stylesheet(),
+			'theme_slug'     => frogcotheme_get_product_slug(),
 			'wp_version'     => (string) $wp_version,
 			'plugin_version' => (string) wp_get_theme()->get( 'Version' ),
 		)
@@ -341,7 +360,7 @@ function frogcotheme_get_oauth_authorize_url() {
 
 	return add_query_arg(
 		array(
-			'plugin_slug'  => rawurlencode( get_stylesheet() ),
+			'theme_slug'   => rawurlencode( frogcotheme_get_product_slug() ),
 			'redirect_uri' => rawurlencode( $callback_url ),
 			'domain'       => rawurlencode( frogcotheme_normalize_domain() ),
 		),
