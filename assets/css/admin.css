@@ -1216,3 +1216,54 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+/* Layout Config Sub-tabs (Header | Body | Footer) */
+.ft-subtabs {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px;
+	background: #ffffff;
+	border: 1px solid var(--ft-border);
+	border-radius: 9px;
+	margin-bottom: 16px;
+}
+
+.ft-subtab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	border: 0;
+	background: transparent;
+	color: #4b5563;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 8px 16px;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ft-subtab .dashicons {
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
+.ft-subtab:hover {
+	background: #f3f4f6;
+	color: var(--ft-text);
+}
+
+.ft-subtab.is-active {
+	background: #f0fdf4;
+	color: #15803d;
+}
+
+.ft-subpanel {
+	display: none;
+}
+
+.ft-subpanel.is-active {
+	display: block;
+}

@@ -62,123 +62,182 @@
 		);
 	}
 
-	function applyHeaderPreset(presetKey) {
-		var preset = headerPresets[presetKey];
-		if (!preset) {
-			return;
-		}
-		['top', 'main', 'bottom'].forEach(function (rowKey) {
-			var cfg = preset[rowKey];
-			var $row = $('.ft-hbuilder-row[data-hrow="' + rowKey + '"]');
-			$row.find('[data-hrow-prop="enabled"]').prop('checked', !!cfg.enabled);
-			$row.toggleClass('is-enabled', !!cfg.enabled).toggleClass('is-disabled', !cfg.enabled);
-			$row.find('[data-hrow-prop="height"]').val(cfg.height);
-			$row.find('[data-hrow-prop="bg"]').val(cfg.bg);
-			$row.find('[data-hrow-prop="color"]').val(cfg.color);
-			$row.find('[data-hrow-prop="border"]').prop('checked', !!cfg.border);
-			$row.find('[data-hrow-prop="sticky"]').prop('checked', !!cfg.sticky);
-			['left', 'center', 'right'].forEach(function (slotKey) {
-				var $items = $row.find('.ft-dropzone[data-slot="' + slotKey + '"] .ft-dropzone__items').empty();
-				(cfg.slots[slotKey] || []).forEach(function (elId) {
-					var $chip = createChip('header', elId);
-					if ($chip) {
-						$items.append($chip);
+	function savePayload(payload, successMsg) {
+		var $btns = $('.ft-builder-save').prop('disabled', true);
+		return $.ajax({
+			url: frogcoAdmin.ajaxUrl,
+			type: 'POST',
+			dataType: 'json',
+			data: {
+				action: 'frogcotheme_save_builder',
+				nonce: frogcoAdmin.nonce,
+				builder: JSON.stringify(payload)
+			}
+		})
+			.done(function (res) {
+				if (res && res.success) {
+					if (res.data && res.data.builder) {
+						frogcoAdmin.builder = res.data.builder;
 					}
-				});
+					notify(successMsg || (res.data && res.data.message ? res.data.message : 'Đã lưu cấu hình.'), 'success');
+				} else {
+					notify(res && res.data && res.data.message ? res.data.message : 'Không thể lưu cấu hình.', 'error');
+				}
+			})
+			.fail(function () {
+				notify('Không thể lưu cấu hình. Vui lòng thử lại.', 'error');
+			})
+			.always(function () {
+				$btns.prop('disabled', false);
 			});
-		});
-		notify('Đã áp dụng mẫu Header. Nhấn "Lưu bố cục" để cập nhật trang chủ.', 'success');
 	}
 
-	function collectBuilder() {
-		// Header.
-		var header = {
-			preset: 'custom',
-			cta_label: $('[data-header-field="cta_label"]').val() || '',
-			cta_url: $('[data-header-field="cta_url"]').val() || '',
-			custom_html: $('[data-header-field="custom_html"]').val() || '',
-			rows: {}
-		};
-		['top', 'main', 'bottom'].forEach(function (rowKey) {
-			var $row = $('.ft-hbuilder-row[data-hrow="' + rowKey + '"]');
-			var slots = { left: [], center: [], right: [] };
-			['left', 'center', 'right'].forEach(function (slotKey) {
-				$row.find('.ft-dropzone[data-slot="' + slotKey + '"] .ft-chip--placed').each(function () {
-					slots[slotKey].push($(this).attr('data-element'));
+	/**
+	 * Collects ONLY fields present in the current DOM so Studio saves
+	 * never wipe Config tab values and Config saves never wipe drag-drop slots.
+	 */
+	function collectBuilderPartial() {
+		var payload = {};
+
+		// Header fields (Config tab).
+		var headerData = {};
+		var hasHeaderData = false;
+		['cta_label', 'cta_url', 'custom_html'].forEach(function (field) {
+			var $el = $('[data-header-field="' + field + '"]');
+			if ($el.length) {
+				headerData[field] = $el.val() || '';
+				hasHeaderData = true;
+			}
+		});
+		// Header rows (Studio Editor).
+		if ($('#ft-header-canvas').length) {
+			headerData.rows = {};
+			['top', 'main', 'bottom'].forEach(function (rowKey) {
+				var $row = $('.ft-hbuilder-row[data-hrow="' + rowKey + '"]');
+				if (!$row.length) {
+					return;
+				}
+				var slots = { left: [], center: [], right: [] };
+				['left', 'center', 'right'].forEach(function (slotKey) {
+					$row.find('.ft-dropzone[data-slot="' + slotKey + '"] .ft-chip--placed').each(function () {
+						slots[slotKey].push($(this).attr('data-element'));
+					});
+				});
+				headerData.rows[rowKey] = {
+					enabled: $row.find('[data-hrow-prop="enabled"]').is(':checked'),
+					height: parseInt($row.find('[data-hrow-prop="height"]').val(), 10) || 60,
+					bg: $row.find('[data-hrow-prop="bg"]').val() || '#FFFFFF',
+					color: $row.find('[data-hrow-prop="color"]').val() || '#111827',
+					border: $row.find('[data-hrow-prop="border"]').is(':checked'),
+					sticky: $row.find('[data-hrow-prop="sticky"]').is(':checked'),
+					slots: slots
+				};
+			});
+			hasHeaderData = true;
+		}
+		if (hasHeaderData) {
+			payload.header = headerData;
+		}
+
+		// Body fields (Config tab + Studio section order).
+		var bodyData = {};
+		var hasBodyData = false;
+		if ($('#ft-body-sections').length) {
+			var homeSections = [];
+			$('#ft-body-sections .ft-section-item').each(function () {
+				homeSections.push({
+					id: $(this).attr('data-section-id'),
+					enabled: $(this).find('.ft-section-toggle').is(':checked')
 				});
 			});
-			header.rows[rowKey] = {
-				enabled: $row.find('[data-hrow-prop="enabled"]').is(':checked'),
-				height: parseInt($row.find('[data-hrow-prop="height"]').val(), 10) || 60,
-				bg: $row.find('[data-hrow-prop="bg"]').val() || '#FFFFFF',
-				color: $row.find('[data-hrow-prop="color"]').val() || '#111827',
-				border: $row.find('[data-hrow-prop="border"]').is(':checked'),
-				sticky: $row.find('[data-hrow-prop="sticky"]').is(':checked'),
-				slots: slots
-			};
+			bodyData.home_sections = homeSections;
+			hasBodyData = true;
+		}
+		if ($('[data-body-choice="site_layout"]').length) {
+			bodyData.site_layout = $('[data-body-choice="site_layout"] .ft-choice-card.is-active').attr('data-value') || 'full';
+			hasBodyData = true;
+		}
+		if ($('[data-body-choice="sidebar_position"]').length) {
+			bodyData.sidebar_position = $('[data-body-choice="sidebar_position"] .ft-choice-card.is-active').attr('data-value') || 'none';
+			hasBodyData = true;
+		}
+		['boxed_bg', 'hero_title', 'hero_subtitle', 'hero_cta_text', 'hero_cta_url', 'cta_title', 'cta_text', 'cta_url'].forEach(function (field) {
+			var $el = $('[data-body-field="' + field + '"]');
+			if ($el.length) {
+				bodyData[field] = $el.val() || '';
+				hasBodyData = true;
+			}
 		});
+		if ($('[data-body-field="sidebar_width"]').length) {
+			bodyData.sidebar_width = parseInt($('[data-body-field="sidebar_width"]').val(), 10) || 300;
+			hasBodyData = true;
+		}
+		if ($('[data-body-field="main_padding_y"]').length) {
+			bodyData.main_padding_y = parseInt($('[data-body-field="main_padding_y"]').val(), 10) || 48;
+			hasBodyData = true;
+		}
+		if ($('[data-body-field="show_breadcrumbs"]').length) {
+			bodyData.show_breadcrumbs = $('[data-body-field="show_breadcrumbs"]').is(':checked');
+			hasBodyData = true;
+		}
+		if (hasBodyData) {
+			payload.body = bodyData;
+		}
 
-		// Body.
-		var homeSections = [];
-		$('#ft-body-sections .ft-section-item').each(function () {
-			homeSections.push({
-				id: $(this).attr('data-section-id'),
-				enabled: $(this).find('.ft-section-toggle').is(':checked')
+		// Footer fields (Config tab + Studio grid).
+		var footerData = {};
+		var hasFooterData = false;
+		if ($('#ft-footer-col-picker').length) {
+			footerData.columns = parseInt($('#ft-footer-col-picker .ft-choice-card.is-active').attr('data-fcols'), 10) || 3;
+			hasFooterData = true;
+		}
+		['bg', 'color', 'bottom_bg', 'bottom_color'].forEach(function (field) {
+			var $el = $('[data-footer-field="' + field + '"]');
+			if ($el.length) {
+				footerData[field] = $el.val() || '';
+				hasFooterData = true;
+			}
+		});
+		if ($('[data-footer-field="padding_y"]').length) {
+			footerData.padding_y = parseInt($('[data-footer-field="padding_y"]').val(), 10) || 56;
+			hasFooterData = true;
+		}
+		if ($('#ft-footer-canvas').length) {
+			footerData.col_titles = {};
+			footerData.col_html = {};
+			footerData.slots = {};
+			['col_1', 'col_2', 'col_3', 'col_4'].forEach(function (ck) {
+				footerData.col_titles[ck] = $('[data-fcol-title="' + ck + '"]').val() || '';
+				footerData.col_html[ck] = $('[data-fcol-html="' + ck + '"]').val() || '';
+				footerData.slots[ck] = [];
+				$('.ft-dropzone[data-scope="footer"][data-slot="' + ck + '"] .ft-chip--placed').each(function () {
+					footerData.slots[ck].push($(this).attr('data-element'));
+				});
 			});
-		});
-		var body = {
-			site_layout: $('[data-body-choice="site_layout"] .ft-choice-card.is-active').attr('data-value') || 'full',
-			boxed_bg: $('[data-body-field="boxed_bg"]').val() || '#E5E7EB',
-			sidebar_position: $('[data-body-choice="sidebar_position"] .ft-choice-card.is-active').attr('data-value') || 'none',
-			sidebar_width: parseInt($('[data-body-field="sidebar_width"]').val(), 10) || 300,
-			sidebar_gap: 36,
-			main_padding_y: parseInt($('[data-body-field="main_padding_y"]').val(), 10) || 48,
-			show_breadcrumbs: $('[data-body-field="show_breadcrumbs"]').is(':checked'),
-			home_sections: homeSections,
-			hero_title: $('[data-body-field="hero_title"]').val() || '',
-			hero_subtitle: $('[data-body-field="hero_subtitle"]').val() || '',
-			hero_cta_text: $('[data-body-field="hero_cta_text"]').val() || '',
-			hero_cta_url: $('[data-body-field="hero_cta_url"]').val() || '',
-			cta_title: $('[data-body-field="cta_title"]').val() || '',
-			cta_text: $('[data-body-field="cta_text"]').val() || '',
-			cta_url: $('[data-body-field="cta_url"]').val() || ''
-		};
-
-		// Footer.
-		var cols = parseInt($('#ft-fbuilder-grid').attr('data-cols'), 10) || 3;
-		var colTitles = {};
-		var colHtml = {};
-		var fSlots = {};
-		['col_1', 'col_2', 'col_3', 'col_4'].forEach(function (ck) {
-			colTitles[ck] = $('[data-fcol-title="' + ck + '"]').val() || '';
-			colHtml[ck] = $('[data-fcol-html="' + ck + '"]').val() || '';
-			fSlots[ck] = [];
-			$('.ft-dropzone[data-scope="footer"][data-slot="' + ck + '"] .ft-chip--placed').each(function () {
-				fSlots[ck].push($(this).attr('data-element'));
+			['bottom_left', 'bottom_right'].forEach(function (sk) {
+				footerData.slots[sk] = [];
+				$('.ft-dropzone[data-scope="footer"][data-slot="' + sk + '"] .ft-chip--placed').each(function () {
+					footerData.slots[sk].push($(this).attr('data-element'));
+				});
 			});
-		});
-		['bottom_left', 'bottom_right'].forEach(function (sk) {
-			fSlots[sk] = [];
-			$('.ft-dropzone[data-scope="footer"][data-slot="' + sk + '"] .ft-chip--placed').each(function () {
-				fSlots[sk].push($(this).attr('data-element'));
-			});
-		});
+			hasFooterData = true;
+		}
+		if (hasFooterData) {
+			payload.footer = footerData;
+		}
 
-		var footer = {
-			columns: cols,
-			bg: $('[data-footer-field="bg"]').val() || '#FFFFFF',
-			color: $('[data-footer-field="color"]').val() || '#111827',
-			padding_y: parseInt($('[data-footer-field="padding_y"]').val(), 10) || 56,
-			border_top: true,
-			bottom_bg: $('[data-footer-field="bottom_bg"]').val() || '#F9FAFB',
-			bottom_color: $('[data-footer-field="bottom_color"]').val() || '#4B5563',
-			col_titles: colTitles,
-			col_html: colHtml,
-			slots: fSlots
-		};
-
-		return { header: header, body: body, footer: footer };
+		return payload;
 	}
+
+	// Sub-tabs inside Cấu hình layout (Header | Body | Footer).
+	$root.on('click', '.ft-subtab', function () {
+		var target = $(this).attr('data-subtab');
+		var $parent = $(this).closest('.ft-panel');
+		$parent.find('.ft-subtab').removeClass('is-active').attr('aria-selected', 'false');
+		$(this).addClass('is-active').attr('aria-selected', 'true');
+		$parent.find('.ft-subpanel').removeClass('is-active');
+		$parent.find('.ft-subpanel[data-subpanel="' + target + '"]').addClass('is-active');
+	});
 
 	// HTML5 Drag & Drop.
 	$root.on('dragstart', '.ft-chip', function (e) {
@@ -214,7 +273,6 @@
 		}
 		e.preventDefault();
 		var $items = $zone.find('.ft-dropzone__items');
-		// Prevent duplicates in same zone.
 		if ($items.find('.ft-chip--placed[data-element="' + dragState.element + '"]').length && !(dragState.placedEl && $.contains($items[0], dragState.placedEl))) {
 			dragState = null;
 			return;
@@ -242,9 +300,14 @@
 		$row.toggleClass('is-enabled', this.checked).toggleClass('is-disabled', !this.checked);
 	});
 
-	// Header presets.
+	// Header presets (save straight to DB when clicked inside Cấu hình layout -> Header).
 	$root.on('click', '[data-header-preset]', function () {
-		applyHeaderPreset($(this).attr('data-header-preset'));
+		var key = $(this).attr('data-header-preset');
+		var preset = headerPresets[key];
+		if (!preset) {
+			return;
+		}
+		savePayload({ header: { preset: key, rows: preset } }, 'Đã áp dụng mẫu Header "' + key + '".');
 	});
 
 	// Body choice cards.
@@ -271,44 +334,16 @@
 
 	// Footer columns selector.
 	$root.on('click', '#ft-footer-col-picker [data-fcols]', function () {
-		var cols = parseInt($(this).attr('data-fcols'), 10) || 3;
 		$(this).siblings().removeClass('is-active');
 		$(this).addClass('is-active');
-		$('#ft-fbuilder-grid').attr('data-cols', String(cols));
-		$('.ft-fbuilder-col').each(function (idx) {
-			$(this).toggleClass('is-hidden', idx + 1 > cols);
-		});
 	});
 
-	// Save builder via AJAX.
+	// Save builder (partial merge safe).
 	$root.on('click', '.ft-builder-save', function () {
-		var $btns = $('.ft-builder-save').prop('disabled', true);
-		$.ajax({
-			url: frogcoAdmin.ajaxUrl,
-			type: 'POST',
-			dataType: 'json',
-			data: {
-				action: 'frogcotheme_save_builder',
-				nonce: frogcoAdmin.nonce,
-				builder: JSON.stringify(collectBuilder())
-			}
-		})
-			.done(function (res) {
-				if (res && res.success) {
-					notify(res.data && res.data.message ? res.data.message : 'Đã lưu bố cục.', 'success');
-				} else {
-					notify(res && res.data && res.data.message ? res.data.message : 'Không thể lưu bố cục.', 'error');
-				}
-			})
-			.fail(function () {
-				notify('Không thể lưu bố cục. Vui lòng thử lại.', 'error');
-			})
-			.always(function () {
-				$btns.prop('disabled', false);
-			});
+		savePayload(collectBuilderPartial());
 	});
 
-	// Reset builder via AJAX.
+	// Reset builder.
 	$root.on('click', '.ft-builder-reset', function () {
 		if (!window.confirm('Khôi phục toàn bộ bố cục Header / Body / Footer về mặc định?')) {
 			return;

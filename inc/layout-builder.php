@@ -771,7 +771,7 @@ function frogcotheme_render_home_sections() {
 add_shortcode( 'frogco_home_sections', 'frogcotheme_render_home_sections' );
 
 /**
- * AJAX handler: saves Builder settings (Header, Body, Footer).
+ * AJAX handler: saves Builder settings (Header, Body, Footer) with safe partial merge.
  */
 function frogcotheme_ajax_save_builder() {
 	check_ajax_referer( 'frogcotheme_admin_nonce', 'nonce' );
@@ -786,12 +786,46 @@ function frogcotheme_ajax_save_builder() {
 		wp_send_json_error( array( 'message' => __( 'Dữ liệu Layout Builder không hợp lệ.', 'frogcotheme' ) ), 400 );
 	}
 
-	$sanitized = frogcotheme_sanitize_builder( $decoded );
+	$current = frogcotheme_get_builder_settings();
+
+	// Merge top-level sections safely so Studio saves don't wipe Config tab fields and vice versa.
+	$merged = $current;
+	foreach ( array( 'header', 'body', 'footer' ) as $sec ) {
+		if ( ! isset( $decoded[ $sec ] ) || ! is_array( $decoded[ $sec ] ) ) {
+			continue;
+		}
+		if ( 'header' === $sec ) {
+			if ( isset( $decoded['header']['rows'] ) && is_array( $decoded['header']['rows'] ) ) {
+				foreach ( array( 'top', 'main', 'bottom' ) as $rk ) {
+					if ( isset( $decoded['header']['rows'][ $rk ] ) && is_array( $decoded['header']['rows'][ $rk ] ) ) {
+						$merged['header']['rows'][ $rk ] = array_replace( $current['header']['rows'][ $rk ], $decoded['header']['rows'][ $rk ] );
+					}
+				}
+			}
+			foreach ( array( 'preset', 'cta_label', 'cta_url', 'custom_html' ) as $hk ) {
+				if ( array_key_exists( $hk, $decoded['header'] ) ) {
+					$merged['header'][ $hk ] = $decoded['header'][ $hk ];
+				}
+			}
+		} elseif ( 'body' === $sec ) {
+			$merged['body'] = array_replace( $current['body'], $decoded['body'] );
+		} elseif ( 'footer' === $sec ) {
+			foreach ( $decoded['footer'] as $fk => $fv ) {
+				if ( in_array( $fk, array( 'col_titles', 'col_html', 'slots' ), true ) && is_array( $fv ) ) {
+					$merged['footer'][ $fk ] = array_replace( $current['footer'][ $fk ], $fv );
+				} else {
+					$merged['footer'][ $fk ] = $fv;
+				}
+			}
+		}
+	}
+
+	$sanitized = frogcotheme_sanitize_builder( $merged );
 	update_option( FROGCOTHEME_BUILDER_KEY, $sanitized );
 
 	wp_send_json_success(
 		array(
-			'message' => __( 'Đã lưu bố cục Header / Body / Footer.', 'frogcotheme' ),
+			'message' => __( 'Đã lưu cấu hình layout.', 'frogcotheme' ),
 			'builder' => $sanitized,
 		)
 	);
