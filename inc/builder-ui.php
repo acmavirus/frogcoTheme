@@ -266,11 +266,8 @@ function frogcotheme_render_layout_header_config() {
 	</div>
 
 	<div class="ft-card">
-		<div class="ft-card__head ft-card__head--row">
-			<div>
-				<h3><?php esc_html_e( 'Nội dung nút CTA & HTML Header', 'frogcotheme' ); ?></h3>
-			</div>
-			<button type="button" class="button button-primary ft-builder-save"><?php esc_html_e( 'Lưu cấu hình Header', 'frogcotheme' ); ?></button>
+		<div class="ft-card__head">
+			<h3><?php esc_html_e( 'Nội dung nút CTA & HTML Header', 'frogcotheme' ); ?></h3>
 		</div>
 		<div class="ft-field">
 			<div class="ft-field__info"><label class="ft-field__label" for="ft-h-cta-label"><?php esc_html_e( 'Nhãn nút CTA', 'frogcotheme' ); ?></label></div>
@@ -311,11 +308,8 @@ function frogcotheme_render_layout_body_config() {
 	</div>
 
 	<div class="ft-card">
-		<div class="ft-card__head ft-card__head--row">
-			<div>
-				<h3><?php esc_html_e( 'Khung trang & Bố cục <main>', 'frogcotheme' ); ?></h3>
-			</div>
-			<button type="button" class="button button-primary ft-builder-save"><?php esc_html_e( 'Lưu cấu hình Body', 'frogcotheme' ); ?></button>
+		<div class="ft-card__head">
+			<h3><?php esc_html_e( 'Khung trang & Bố cục <main>', 'frogcotheme' ); ?></h3>
 		</div>
 		<div class="ft-field">
 			<div class="ft-field__info"><span class="ft-field__label"><?php esc_html_e( 'Chế độ khung (Site Layout)', 'frogcotheme' ); ?></span></div>
@@ -426,11 +420,8 @@ function frogcotheme_render_layout_footer_config() {
 	</div>
 
 	<div class="ft-card">
-		<div class="ft-card__head ft-card__head--row">
-			<div>
-				<h3><?php esc_html_e( 'Cấu hình chung Footer', 'frogcotheme' ); ?></h3>
-			</div>
-			<button type="button" class="button button-primary ft-builder-save"><?php esc_html_e( 'Lưu cấu hình Footer', 'frogcotheme' ); ?></button>
+		<div class="ft-card__head">
+			<h3><?php esc_html_e( 'Cấu hình chung Footer', 'frogcotheme' ); ?></h3>
 		</div>
 		<div class="ft-field">
 			<div class="ft-field__info"><span class="ft-field__label"><?php esc_html_e( 'Số cột Footer', 'frogcotheme' ); ?></span></div>

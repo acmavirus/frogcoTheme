@@ -696,6 +696,7 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 				</div>
 			</div>
 			<div class="ft-header__actions">
+				<span class="ft-dirty-hint" id="ft-dirty-hint"><?php esc_html_e( 'Chưa lưu', 'frogcotheme' ); ?></span>
 				<a href="<?php echo esc_url( admin_url( 'site-editor.php' ) ); ?>" class="button ft-btn-ghost">
 					<span class="dashicons dashicons-layout" aria-hidden="true"></span>
 					<?php esc_html_e( 'Site Editor', 'frogcotheme' ); ?>
@@ -1212,14 +1213,6 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 						<?php endif; ?>
 					</section>
 
-					<!-- Floating Save Footer (visible on form tabs) -->
-					<div class="ft-form-footer" id="ft-form-footer">
-						<span class="ft-dirty-hint" id="ft-dirty-hint"><?php esc_html_e( 'Có thay đổi chưa lưu.', 'frogcotheme' ); ?></span>
-						<button type="submit" class="button button-primary ft-btn-save" id="ft-save-bottom">
-							<span class="dashicons dashicons-saved" aria-hidden="true"></span>
-							<span class="ft-btn-save__text"><?php esc_html_e( 'Lưu thay đổi', 'frogcotheme' ); ?></span>
-						</button>
-					</div>
 				</form>
 
 				<!-- Tab: Tools (Export / Import / Reset / System Info) -->

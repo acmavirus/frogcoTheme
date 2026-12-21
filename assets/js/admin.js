@@ -160,7 +160,7 @@
 
 		setSaving(true);
 
-		$.ajax({
+		var reqSettings = $.ajax({
 			url: frogcoAdmin.ajaxUrl,
 			type: 'POST',
 			dataType: 'json',
@@ -169,14 +169,33 @@
 				nonce: frogcoAdmin.nonce,
 				settings: $form.serialize()
 			}
-		})
-			.done(function (response) {
-				if (response && response.success) {
-					setDirty(false);
-					showToast(response.data && response.data.message ? response.data.message : frogcoAdmin.i18n.saved, 'success');
-				} else {
-					showToast(response && response.data && response.data.message ? response.data.message : frogcoAdmin.i18n.saveError, 'error');
-				}
+		});
+
+		var requests = [reqSettings];
+
+		// Save layout builder fields in the same single click (safe partial merge).
+		if (typeof window.frogcoCollectBuilder === 'function') {
+			var builderPartial = window.frogcoCollectBuilder();
+			if (builderPartial && Object.keys(builderPartial).length > 0) {
+				requests.push(
+					$.ajax({
+						url: frogcoAdmin.ajaxUrl,
+						type: 'POST',
+						dataType: 'json',
+						data: {
+							action: 'frogcotheme_save_builder',
+							nonce: frogcoAdmin.nonce,
+							builder: JSON.stringify(builderPartial)
+						}
+					})
+				);
+			}
+		}
+
+		$.when.apply($, requests)
+			.done(function () {
+				setDirty(false);
+				showToast(frogcoAdmin.i18n.saved, 'success');
 			})
 			.fail(function (xhr) {
 				var msg = frogcoAdmin.i18n.saveError;
@@ -252,12 +271,15 @@
 		updateLivePreview();
 	});
 
-	// Track form changes.
+	// Track form & layout builder changes.
 	$form.on('change input', 'input, select, textarea', function () {
 		setDirty(true);
 		if ($(this).is('[data-preview-key]')) {
 			updateLivePreview();
 		}
+	});
+	$(document).on('frogco:dirty', function () {
+		setDirty(true);
 	});
 
 	// Save actions.

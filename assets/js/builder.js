@@ -320,6 +320,14 @@
 		savePayload({ header: { preset: key, rows: preset } }, 'Đã áp dụng mẫu Header "' + key + '".');
 	});
 
+	// Mark dirty on layout config controls inside WP Admin.
+	$root.on('click', '[data-body-choice] .ft-choice-card, #ft-footer-col-picker [data-fcols]', function () {
+		$(document).trigger('frogco:dirty');
+	});
+	$root.on('input change', '[data-header-field], [data-body-field], [data-footer-field]', function () {
+		$(document).trigger('frogco:dirty');
+	});
+
 	// Body choice cards.
 	$root.on('click', '[data-body-choice] .ft-choice-card', function () {
 		$(this).siblings().removeClass('is-active');
@@ -352,6 +360,9 @@
 	$root.on('click', '.ft-builder-save', function () {
 		savePayload(collectBuilderPartial());
 	});
+
+	// Expose partial collector so the single unified Save button in WP Admin saves both settings & layout.
+	window.frogcoCollectBuilder = collectBuilderPartial;
 
 	// Reset builder.
 	$root.on('click', '.ft-builder-reset', function () {
