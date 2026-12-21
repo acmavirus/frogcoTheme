@@ -1,0 +1,28 @@
+name: Build and Release FrogcoTheme
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package theme zip
+        run: |
+          mkdir -p dist/frogcoTheme
+          rsync -av --exclude='.git' --exclude='.github' --exclude='dist' --exclude='node_modules' --exclude='.DS_Store' ./ dist/frogcoTheme/
+          cd dist && zip -r frogcoTheme.zip frogcoTheme
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/frogcoTheme.zip
+          generate_release_notes: true

@@ -1,0 +1,126 @@
+/*
+Theme Name: FrogcoTheme
+Theme URI: https://github.com/acmavirus/frogcoTheme
+Update URI: https://github.com/acmavirus/frogcoTheme
+Author: Frogco
+Author URI: https://example.com
+Description: Block theme chuẩn WordPress 7.0+ (Full Site Editing, theme.json v3).
+Requires at least: 7.0
+Tested up to: 7.2
+Requires PHP: 7.4
+Version: 1.0.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: frogcotheme
+Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, featured-images, full-site-editing, block-patterns, rtl-language-support, sticky-post, threaded-comments, translation-ready, wide-blocks, block-styles, style-variations, accessibility-ready
+*/
+
+/* Brand logo & automatic light/dark switching */
+.ft-logo-link {
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+}
+
+.ft-logo-text {
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.2;
+	color: var(--wp--preset--color--contrast);
+	text-decoration: none;
+}
+
+.ft-logo-text:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+.ft-brand-logo {
+	display: block;
+	height: auto;
+}
+
+.ft-brand-logo--dark {
+	display: none;
+}
+
+.ft-is-dark-theme .ft-brand-logo--light {
+	display: none;
+}
+
+.ft-is-dark-theme .ft-brand-logo--dark {
+	display: block;
+}
+
+/* Header */
+.ft-header-inner {
+	gap: 1.5rem;
+}
+
+/* Footer */
+.ft-footer-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr);
+	gap: 2rem;
+	align-items: start;
+}
+
+.ft-tagline {
+	margin: 0.75rem 0 0;
+	font-size: 0.925rem;
+	color: var(--wp--preset--color--muted);
+	max-width: 36ch;
+}
+
+.ft-contact-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	font-size: 0.925rem;
+	color: var(--wp--preset--color--muted);
+}
+
+.ft-contact-list__label {
+	color: var(--wp--preset--color--contrast);
+	font-weight: 600;
+}
+
+.ft-contact-list a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.ft-contact-list a:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+.ft-social-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem 1rem;
+	font-size: 0.925rem;
+}
+
+.ft-social-link {
+	color: var(--wp--preset--color--contrast);
+	text-decoration: none;
+	font-weight: 500;
+}
+
+.ft-social-link:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+.ft-footer-bottom {
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--muted);
+}
+
+@media (max-width: 782px) {
+	.ft-footer-grid {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+}
