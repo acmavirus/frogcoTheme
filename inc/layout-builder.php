@@ -197,10 +197,69 @@ function frogcotheme_get_builder_settings() {
 		return $defaults;
 	}
 
+	// Merge Header safely without array_replace_recursive restoring deleted indexed arrays (slots).
+	$header = $defaults['header'];
+	if ( isset( $saved['header'] ) && is_array( $saved['header'] ) ) {
+		foreach ( array( 'preset', 'cta_label', 'cta_url', 'custom_html' ) as $hk ) {
+			if ( array_key_exists( $hk, $saved['header'] ) ) {
+				$header[ $hk ] = $saved['header'][ $hk ];
+			}
+		}
+		if ( isset( $saved['header']['rows'] ) && is_array( $saved['header']['rows'] ) ) {
+			foreach ( array( 'top', 'main', 'bottom' ) as $rk ) {
+				if ( ! isset( $saved['header']['rows'][ $rk ] ) || ! is_array( $saved['header']['rows'][ $rk ] ) ) {
+					continue;
+				}
+				$sr = $saved['header']['rows'][ $rk ];
+				foreach ( array( 'enabled', 'height', 'bg', 'color', 'border', 'sticky' ) as $prop ) {
+					if ( array_key_exists( $prop, $sr ) ) {
+						$header['rows'][ $rk ][ $prop ] = $sr[ $prop ];
+					}
+				}
+				if ( isset( $sr['slots'] ) && is_array( $sr['slots'] ) ) {
+					foreach ( array( 'left', 'center', 'right' ) as $sk ) {
+						if ( array_key_exists( $sk, $sr['slots'] ) && is_array( $sr['slots'][ $sk ] ) ) {
+							// Preserve empty arrays [] intentionally cleared by user!
+							$header['rows'][ $rk ]['slots'][ $sk ] = array_values( $sr['slots'][ $sk ] );
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// Merge Body safely.
+	$body = isset( $saved['body'] ) && is_array( $saved['body'] )
+		? array_replace( $defaults['body'], $saved['body'] )
+		: $defaults['body'];
+
+	// Merge Footer safely without restoring cleared slot arrays.
+	$footer = $defaults['footer'];
+	if ( isset( $saved['footer'] ) && is_array( $saved['footer'] ) ) {
+		foreach ( array( 'columns', 'bg', 'color', 'padding_y', 'border_top', 'bottom_bg', 'bottom_color' ) as $fk ) {
+			if ( array_key_exists( $fk, $saved['footer'] ) ) {
+				$footer[ $fk ] = $saved['footer'][ $fk ];
+			}
+		}
+		if ( isset( $saved['footer']['col_titles'] ) && is_array( $saved['footer']['col_titles'] ) ) {
+			$footer['col_titles'] = array_replace( $footer['col_titles'], $saved['footer']['col_titles'] );
+		}
+		if ( isset( $saved['footer']['col_html'] ) && is_array( $saved['footer']['col_html'] ) ) {
+			$footer['col_html'] = array_replace( $footer['col_html'], $saved['footer']['col_html'] );
+		}
+		if ( isset( $saved['footer']['slots'] ) && is_array( $saved['footer']['slots'] ) ) {
+			foreach ( array( 'col_1', 'col_2', 'col_3', 'col_4', 'bottom_left', 'bottom_right' ) as $sk ) {
+				if ( array_key_exists( $sk, $saved['footer']['slots'] ) && is_array( $saved['footer']['slots'][ $sk ] ) ) {
+					$footer['slots'][ $sk ] = array_values( $saved['footer']['slots'][ $sk ] );
+				}
+			}
+		}
+	}
+
 	return array(
-		'header' => isset( $saved['header'] ) && is_array( $saved['header'] ) ? array_replace_recursive( $defaults['header'], $saved['header'] ) : $defaults['header'],
-		'body'   => isset( $saved['body'] ) && is_array( $saved['body'] ) ? array_replace( $defaults['body'], $saved['body'] ) : $defaults['body'],
-		'footer' => isset( $saved['footer'] ) && is_array( $saved['footer'] ) ? array_replace_recursive( $defaults['footer'], $saved['footer'] ) : $defaults['footer'],
+		'header' => $header,
+		'body'   => $body,
+		'footer' => $footer,
 	);
 }
 

@@ -84,8 +84,14 @@
 					notify(res && res.data && res.data.message ? res.data.message : 'Không thể lưu cấu hình.', 'error');
 				}
 			})
-			.fail(function () {
-				notify('Không thể lưu cấu hình. Vui lòng thử lại.', 'error');
+			.fail(function (xhr) {
+				var msg = 'Không thể lưu cấu hình. Vui lòng thử lại.';
+				if (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message) {
+					msg = xhr.responseJSON.data.message;
+				} else if (xhr && xhr.status) {
+					msg = 'Lỗi lưu cấu hình (HTTP ' + xhr.status + ').';
+				}
+				notify(msg, 'error');
 			})
 			.always(function () {
 				$btns.prop('disabled', false);
