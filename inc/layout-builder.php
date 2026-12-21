@@ -387,6 +387,20 @@ function frogcotheme_render_skip_link() {
 add_action( 'wp_body_open', 'frogcotheme_render_skip_link', 1 );
 
 /**
+ * Hides the WordPress Admin Bar inside the standalone Studio live preview iframe.
+ *
+ * @param bool $show Whether to show the admin bar.
+ * @return bool
+ */
+function frogcotheme_hide_admin_bar_in_preview( $show ) {
+	if ( isset( $_GET['ft_preview'] ) && '1' === $_GET['ft_preview'] && current_user_can( 'manage_options' ) ) {
+		return false;
+	}
+	return $show;
+}
+add_filter( 'show_admin_bar', 'frogcotheme_hide_admin_bar_in_preview' );
+
+/**
  * Outputs dynamic CSS for Header, Body, and Footer Builders.
  */
 function frogcotheme_enqueue_builder_styles() {

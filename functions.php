@@ -18,6 +18,7 @@ require_once get_theme_file_path( 'inc/layout-builder.php' );
 
 if ( is_admin() ) {
 	require_once get_theme_file_path( 'inc/builder-ui.php' );
+	require_once get_theme_file_path( 'inc/standalone-editor.php' );
 	require_once get_theme_file_path( 'inc/admin-page.php' );
 }
 

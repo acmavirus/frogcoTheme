@@ -29,29 +29,11 @@ function frogcotheme_get_admin_tabs() {
 			'icon'        => 'dashicons-format-image',
 			'is_form'     => true,
 		),
-		'design'        => array(
+		'design'      => array(
 			'label'       => __( 'Màu sắc & Chữ', 'frogcotheme' ),
 			'description' => __( 'Bảng màu, bo góc, bố cục khung và tỷ lệ chữ.', 'frogcotheme' ),
 			'icon'        => 'dashicons-art',
 			'is_form'     => true,
-		),
-		'header_editor' => array(
-			'label'       => __( 'Header Editor', 'frogcotheme' ),
-			'description' => __( 'Kéo thả bố cục <header> 3 hàng × 3 cột.', 'frogcotheme' ),
-			'icon'        => 'dashicons-table-row-before',
-			'is_form'     => false,
-		),
-		'body_editor'   => array(
-			'label'       => __( 'Body Editor', 'frogcotheme' ),
-			'description' => __( 'Khung trang, sidebar <aside> và các section trang chủ.', 'frogcotheme' ),
-			'icon'        => 'dashicons-columns',
-			'is_form'     => false,
-		),
-		'footer_editor' => array(
-			'label'       => __( 'Footer Editor', 'frogcotheme' ),
-			'description' => __( 'Bố cục <footer> nhiều cột và thanh bản quyền.', 'frogcotheme' ),
-			'icon'        => 'dashicons-table-row-after',
-			'is_form'     => false,
 		),
 		'layout'      => array(
 			'label'       => __( 'Header & Footer', 'frogcotheme' ),
@@ -110,15 +92,13 @@ function frogcotheme_register_admin_menu() {
 	);
 
 	$submenus = array(
-		'dashboard'     => __( 'Tổng quan', 'frogcotheme' ),
-		'branding'      => __( 'Thương hiệu', 'frogcotheme' ),
-		'design'        => __( 'Màu sắc & Chữ', 'frogcotheme' ),
-		'header_editor' => __( 'Header Editor', 'frogcotheme' ),
-		'body_editor'   => __( 'Body Editor', 'frogcotheme' ),
-		'footer_editor' => __( 'Footer Editor', 'frogcotheme' ),
-		'contact'       => __( 'Liên hệ & MXH', 'frogcotheme' ),
-		'tools'         => __( 'Sao lưu & Hệ thống', 'frogcotheme' ),
-		'license'       => __( 'Bản quyền', 'frogcotheme' ),
+		'dashboard' => __( 'Tổng quan', 'frogcotheme' ),
+		'branding'  => __( 'Thương hiệu', 'frogcotheme' ),
+		'design'    => __( 'Màu sắc & Chữ', 'frogcotheme' ),
+		'layout'    => __( 'Header & Footer', 'frogcotheme' ),
+		'contact'   => __( 'Liên hệ & MXH', 'frogcotheme' ),
+		'tools'     => __( 'Sao lưu & Hệ thống', 'frogcotheme' ),
+		'license'   => __( 'Bản quyền', 'frogcotheme' ),
 	);
 
 	foreach ( $submenus as $tab_key => $label ) {
@@ -196,14 +176,6 @@ function frogcotheme_admin_enqueue_assets( $hook_suffix ) {
 		true
 	);
 
-	wp_enqueue_script(
-		'frogcotheme-builder',
-		get_theme_file_uri( 'assets/js/builder.js' ),
-		array( 'jquery', 'frogcotheme-admin' ),
-		$version,
-		true
-	);
-
 	wp_localize_script(
 		'frogcotheme-admin',
 		'frogcoAdmin',
@@ -212,9 +184,6 @@ function frogcotheme_admin_enqueue_assets( $hook_suffix ) {
 			'nonce'        => wp_create_nonce( 'frogcotheme_admin_nonce' ),
 			'cssEditor'    => $css_editor ? $css_editor : false,
 			'htmlEditor'   => $html_editor ? $html_editor : false,
-			'builder'      => frogcotheme_get_builder_settings(),
-			'headerEls'    => frogcotheme_get_header_elements(),
-			'footerEls'    => frogcotheme_get_footer_elements(),
 			'i18n'         => array(
 				'saving'          => __( 'Đang lưu...', 'frogcotheme' ),
 				'saved'           => __( 'Đã lưu cài đặt thành công.', 'frogcotheme' ),
@@ -783,6 +752,27 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 
 					<div class="ft-card">
 						<div class="ft-card__head">
+							<h3><?php esc_html_e( 'Trình chỉnh sửa giao diện (Studio riêng)', 'frogcotheme' ); ?></h3>
+							<p><?php esc_html_e( 'Mở toàn màn hình không kèm giao diện quản trị WordPress, xem trước trực tiếp.', 'frogcotheme' ); ?></p>
+						</div>
+						<div class="ft-preset-grid">
+							<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'header' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
+								<strong><?php esc_html_e( 'Header Editor', 'frogcotheme' ); ?> &rarr;</strong>
+								<small><?php esc_html_e( 'Thiết kế 3 hàng × 3 cột', 'frogcotheme' ); ?></small>
+							</a>
+							<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'body' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
+								<strong><?php esc_html_e( 'Body Editor', 'frogcotheme' ); ?> &rarr;</strong>
+								<small><?php esc_html_e( 'Khung trang, sidebar & sections', 'frogcotheme' ); ?></small>
+							</a>
+							<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'footer' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
+								<strong><?php esc_html_e( 'Footer Editor', 'frogcotheme' ); ?> &rarr;</strong>
+								<small><?php esc_html_e( 'Lưới 1–4 cột & thanh bản quyền', 'frogcotheme' ); ?></small>
+							</a>
+						</div>
+					</div>
+
+					<div class="ft-card">
+						<div class="ft-card__head">
 							<h3><?php esc_html_e( 'Lối tắt nhanh', 'frogcotheme' ); ?></h3>
 						</div>
 						<div class="ft-quick-links">
@@ -985,6 +975,27 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 
 						<div class="ft-card">
 							<div class="ft-card__head">
+								<h3><?php esc_html_e( 'Mở trình chỉnh sửa bố cục (Toàn màn hình)', 'frogcotheme' ); ?></h3>
+								<p><?php esc_html_e( 'Chỉnh sửa trực quan Header, Body và Footer trên giao diện Studio riêng có xem trước trực tiếp.', 'frogcotheme' ); ?></p>
+							</div>
+							<div class="ft-preset-grid">
+								<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'header' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
+									<strong><?php esc_html_e( 'Mở Header Editor', 'frogcotheme' ); ?> &rarr;</strong>
+									<small><?php esc_html_e( 'Top / Main / Bottom bar', 'frogcotheme' ); ?></small>
+								</a>
+								<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'body' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
+									<strong><?php esc_html_e( 'Mở Body Editor', 'frogcotheme' ); ?> &rarr;</strong>
+									<small><?php esc_html_e( 'Layout, Sidebar & Sections', 'frogcotheme' ); ?></small>
+								</a>
+								<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'footer' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
+									<strong><?php esc_html_e( 'Mở Footer Editor', 'frogcotheme' ); ?> &rarr;</strong>
+									<small><?php esc_html_e( '1–4 cột & Copyright bar', 'frogcotheme' ); ?></small>
+								</a>
+							</div>
+						</div>
+
+						<div class="ft-card">
+							<div class="ft-card__head">
 								<h3><?php esc_html_e( 'Hành vi hiển thị', 'frogcotheme' ); ?></h3>
 							</div>
 							<?php
@@ -1172,15 +1183,6 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 						</button>
 					</div>
 				</form>
-
-				<!-- Tab: Header / Body / Footer Editors (Flatsome-style) -->
-				<?php
-				if ( function_exists( 'frogcotheme_render_header_editor_panel' ) ) {
-					frogcotheme_render_header_editor_panel( $active_tab );
-					frogcotheme_render_body_editor_panel( $active_tab );
-					frogcotheme_render_footer_editor_panel( $active_tab );
-				}
-				?>
 
 				<!-- Tab: Tools (Export / Import / Reset / System Info) -->
 				<section class="ft-panel <?php echo 'tools' === $active_tab ? 'is-active' : ''; ?>" data-panel="tools">
