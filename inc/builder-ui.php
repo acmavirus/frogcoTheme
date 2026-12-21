@@ -293,11 +293,11 @@ function frogcotheme_render_layout_body_config() {
 	<div class="ft-card">
 		<div class="ft-card__head ft-card__head--row">
 			<div>
-				<h3><?php esc_html_e( 'Sắp xếp khối trang chủ', 'frogcotheme' ); ?></h3>
-				<p><?php esc_html_e( 'Mở trình chỉnh sửa toàn màn hình để bật/tắt và sắp xếp các section trang chủ.', 'frogcotheme' ); ?></p>
+				<h3><?php esc_html_e( 'Trình chỉnh sửa nội dung từng trang / bài viết', 'frogcotheme' ); ?></h3>
+				<p><?php esc_html_e( 'Mở Trang hoặc Bài viết và nhấn "Sửa bằng Frogco Editor" để thiết kế và lưu trực tiếp nội dung của từng trang.', 'frogcotheme' ); ?></p>
 			</div>
-			<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'body' ) ); ?>" class="button button-primary">
-				<?php esc_html_e( 'Mở Body Editor', 'frogcotheme' ); ?> &rarr;
+			<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>" class="button button-primary">
+				<?php esc_html_e( 'Danh sách Trang', 'frogcotheme' ); ?> &rarr;
 			</a>
 		</div>
 	</div>

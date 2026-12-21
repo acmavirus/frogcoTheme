@@ -766,14 +766,14 @@ function frogcotheme_render_admin_page( $forced_tab = '' ) {
 							<h3><?php esc_html_e( 'Trình chỉnh sửa giao diện (Studio riêng)', 'frogcotheme' ); ?></h3>
 							<p><?php esc_html_e( 'Mở toàn màn hình không kèm giao diện quản trị WordPress, xem trước trực tiếp.', 'frogcotheme' ); ?></p>
 						</div>
-						<div class="ft-preset-grid">
+						<div class="ft-preset-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
 							<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'header' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
 								<strong><?php esc_html_e( 'Header Editor', 'frogcotheme' ); ?> &rarr;</strong>
 								<small><?php esc_html_e( 'Thiết kế 3 hàng × 3 cột', 'frogcotheme' ); ?></small>
 							</a>
-							<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'body' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
-								<strong><?php esc_html_e( 'Body Editor', 'frogcotheme' ); ?> &rarr;</strong>
-								<small><?php esc_html_e( 'Khung trang, sidebar & sections', 'frogcotheme' ); ?></small>
+							<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
+								<strong><?php esc_html_e( 'Page / Post Editor', 'frogcotheme' ); ?> &rarr;</strong>
+								<small><?php esc_html_e( 'Chỉnh sửa & lưu content từng trang', 'frogcotheme' ); ?></small>
 							</a>
 							<a href="<?php echo esc_url( frogcotheme_get_editor_url( 'footer' ) ); ?>" class="ft-preset-btn" style="text-decoration:none;">
 								<strong><?php esc_html_e( 'Footer Editor', 'frogcotheme' ); ?> &rarr;</strong>

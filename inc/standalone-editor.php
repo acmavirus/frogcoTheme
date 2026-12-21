@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function frogcotheme_get_editor_url( $mode = 'header' ) {
-	$allowed = array( 'header', 'body', 'footer' );
+	$allowed = array( 'header', 'footer' );
 	$mode    = in_array( $mode, $allowed, true ) ? $mode : 'header';
 
 	return add_query_arg(
@@ -59,7 +59,7 @@ function frogcotheme_render_standalone_editor() {
 	}
 
 	$raw_mode    = isset( $_GET['mode'] ) ? sanitize_key( wp_unslash( $_GET['mode'] ) ) : 'header';
-	$mode        = in_array( $raw_mode, array( 'header', 'body', 'footer' ), true ) ? $raw_mode : 'header';
+	$mode        = in_array( $raw_mode, array( 'header', 'footer' ), true ) ? $raw_mode : 'header';
 	$active_tab  = $mode . '_editor';
 	$version     = wp_get_theme()->get( 'Version' );
 	$preview_url = add_query_arg( array( 'ft_preview' => '1' ), home_url( '/' ) );
@@ -111,10 +111,6 @@ function frogcotheme_render_standalone_editor() {
 					<span class="dashicons dashicons-table-row-before" aria-hidden="true"></span>
 					<span>Header</span>
 				</button>
-				<button type="button" class="ft-mode-btn <?php echo 'body' === $mode ? 'is-active' : ''; ?>" data-mode-switch="body">
-					<span class="dashicons dashicons-columns" aria-hidden="true"></span>
-					<span>Body</span>
-				</button>
 				<button type="button" class="ft-mode-btn <?php echo 'footer' === $mode ? 'is-active' : ''; ?>" data-mode-switch="footer">
 					<span class="dashicons dashicons-table-row-after" aria-hidden="true"></span>
 					<span>Footer</span>
@@ -152,7 +148,6 @@ function frogcotheme_render_standalone_editor() {
 			<aside class="ft-studio__inspector">
 				<?php
 				frogcotheme_render_header_editor_panel( $active_tab );
-				frogcotheme_render_body_editor_panel( $active_tab );
 				frogcotheme_render_footer_editor_panel( $active_tab );
 				?>
 			</aside>
