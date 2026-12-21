@@ -4,16 +4,27 @@ Theme URI: https://github.com/acmavirus/frogcoTheme
 Update URI: https://github.com/acmavirus/frogcoTheme
 Author: Frogco
 Author URI: https://example.com
-Description: Block theme chuẩn WordPress 7.0+ (Full Site Editing, theme.json v3).
+Description: Block theme chuẩn WordPress 7.0+ (Full Site Editing, theme.json v3) tích hợp Header / Body / Footer Editor kiểu Flatsome.
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Version: 1.0.0
+Version: 1.1.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: frogcotheme
 Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, featured-images, full-site-editing, block-patterns, rtl-language-support, sticky-post, threaded-comments, translation-ready, wide-blocks, block-styles, style-variations, accessibility-ready
 */
+
+/* Layout container */
+.ft-container {
+	width: 100%;
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--wp--preset--spacing--40, 1.5rem);
+	padding-right: var(--wp--preset--spacing--40, 1.5rem);
+	box-sizing: border-box;
+}
 
 /* Brand logo & automatic light/dark switching */
 .ft-logo-link {
@@ -26,7 +37,7 @@ Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, feature
 	font-size: 1.25rem;
 	font-weight: 700;
 	line-height: 1.2;
-	color: var(--wp--preset--color--contrast);
+	color: inherit;
 	text-decoration: none;
 }
 
@@ -51,23 +62,237 @@ Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, feature
 	display: block;
 }
 
-/* Header */
-.ft-header-inner {
+/* HTML5 Semantic Header Builder (3 rows x 3 slots) */
+.ft-site-header {
+	width: 100%;
+}
+
+.ft-hrow {
+	display: flex;
+	align-items: center;
+	width: 100%;
+}
+
+.ft-hrow__inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 1rem;
+	padding-top: 0.4rem;
+	padding-bottom: 0.4rem;
+}
+
+.ft-hslot {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+
+.ft-hslot--left { justify-content: flex-start; }
+.ft-hslot--center { justify-content: center; }
+.ft-hslot--right { justify-content: flex-end; }
+
+.ft-nav-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+	flex-wrap: wrap;
+}
+
+.ft-nav-list a {
+	color: inherit;
+	text-decoration: none;
+	font-weight: 500;
+	font-size: 0.95rem;
+}
+
+.ft-nav-list a:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+.ft-header-meta,
+.ft-header-notice {
+	font-size: 0.875rem;
+}
+
+.ft-header-meta a,
+.ft-header-notice a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.ft-header-cta {
+	text-decoration: none;
+	font-size: 0.9rem;
+	font-weight: 600;
+	padding: 0.5rem 1.05rem;
+	background: var(--wp--preset--color--primary);
+	color: var(--wp--preset--color--base);
+	border-radius: var(--ft-radius, 6px);
+	white-space: nowrap;
+}
+
+.ft-header-cta:hover {
+	background: var(--wp--preset--color--primary-dark);
+	color: var(--wp--preset--color--base);
+}
+
+.ft-header-search {
+	display: inline-flex;
+	align-items: center;
+	border: 1px solid rgba(17, 24, 39, 0.16);
+	border-radius: var(--ft-radius, 6px);
+	overflow: hidden;
+	background: #ffffff;
+}
+
+.ft-header-search__input {
+	border: 0;
+	padding: 0.35rem 0.65rem;
+	font-size: 0.875rem;
+	width: 170px;
+	color: #111827;
+	background: transparent;
+}
+
+.ft-header-search__btn {
+	border: 0;
+	background: transparent;
+	padding: 0.35rem 0.6rem;
+	cursor: pointer;
+	font-size: 0.85rem;
+}
+
+/* HTML5 Body / Main */
+.ft-site-main {
+	padding-top: var(--ft-main-py, 48px);
+	padding-bottom: var(--ft-main-py, 48px);
+}
+
+.ft-breadcrumbs ol {
+	list-style: none;
+	margin: 0 0 1rem;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	font-size: 0.85rem;
+	color: var(--wp--preset--color--muted);
+}
+
+.ft-breadcrumbs li:not(:last-child)::after {
+	content: "/";
+	margin-left: 0.4rem;
+	opacity: 0.6;
+}
+
+.ft-breadcrumbs a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.ft-breadcrumbs a:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+/* Homepage Body Sections */
+.ft-section {
+	padding: 3.5rem 0;
+}
+
+.ft-section--hero {
+	background: var(--wp--preset--color--surface);
+	text-align: center;
+}
+
+.ft-hero h1 {
+	margin: 0 0 0.75rem;
+	font-size: clamp(1.9rem, 4vw, 2.75rem);
+}
+
+.ft-hero__subtitle {
+	margin: 0 auto 1.5rem;
+	max-width: 62ch;
+	color: var(--wp--preset--color--muted);
+}
+
+.ft-features-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 1.5rem;
 }
 
-/* Footer */
-.ft-footer-grid {
+.ft-feature-card {
+	padding: 1.5rem;
+	border: 1px solid rgba(17, 24, 39, 0.08);
+	border-radius: var(--ft-radius, 6px);
+	background: var(--wp--preset--color--base);
+}
+
+.ft-feature-card h2 {
+	margin: 0 0 0.5rem;
+	font-size: 1.15rem;
+}
+
+.ft-feature-card p {
+	margin: 0;
+	color: var(--wp--preset--color--muted);
+	font-size: 0.95rem;
+}
+
+.ft-section--cta {
+	background: var(--wp--preset--color--surface);
+	text-align: center;
+}
+
+.ft-cta-banner h2 {
+	margin: 0 0 1rem;
+}
+
+/* HTML5 Semantic Footer Builder (1-4 columns) */
+.ft-site-footer {
+	width: 100%;
+	background: var(--ft-footer-bg, #ffffff);
+	color: var(--ft-footer-color, #111827);
+}
+
+.ft-footer-main {
+	padding-top: var(--ft-footer-py, 56px);
+	padding-bottom: var(--ft-footer-py, 56px);
+}
+
+.ft-fgrid {
 	display: grid;
-	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr);
 	gap: 2rem;
 	align-items: start;
 }
 
+.ft-fgrid--1 { grid-template-columns: 1fr; }
+.ft-fgrid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ft-fgrid--3 { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.1fr) minmax(0, 1fr); }
+.ft-fgrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.ft-fcol {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.ft-fcol__title {
+	margin: 0 0 0.25rem;
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: inherit;
+}
+
 .ft-tagline {
-	margin: 0.75rem 0 0;
+	margin: 0;
 	font-size: 0.925rem;
-	color: var(--wp--preset--color--muted);
+	opacity: 0.82;
 	max-width: 36ch;
 }
 
@@ -79,21 +304,32 @@ Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, feature
 	flex-direction: column;
 	gap: 0.45rem;
 	font-size: 0.925rem;
-	color: var(--wp--preset--color--muted);
+	opacity: 0.86;
 }
 
 .ft-contact-list__label {
-	color: var(--wp--preset--color--contrast);
 	font-weight: 600;
 }
 
-.ft-contact-list a {
+.ft-contact-list a,
+.ft-footer-menu a {
 	color: inherit;
 	text-decoration: none;
 }
 
-.ft-contact-list a:hover {
+.ft-contact-list a:hover,
+.ft-footer-menu a:hover {
 	color: var(--wp--preset--color--primary);
+}
+
+.ft-footer-menu {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	font-size: 0.925rem;
 }
 
 .ft-social-links {
@@ -104,7 +340,7 @@ Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, feature
 }
 
 .ft-social-link {
-	color: var(--wp--preset--color--contrast);
+	color: inherit;
 	text-decoration: none;
 	font-weight: 500;
 }
@@ -113,14 +349,41 @@ Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, feature
 	color: var(--wp--preset--color--primary);
 }
 
-.ft-footer-bottom {
+.ft-fbottom {
+	background: var(--ft-footer-bottom-bg, #f9fafb);
+	color: var(--ft-footer-bottom-color, #4b5563);
+	padding-top: 1.15rem;
+	padding-bottom: 1.15rem;
 	font-size: 0.875rem;
-	color: var(--wp--preset--color--muted);
+	border-top: 1px solid rgba(17, 24, 39, 0.06);
 }
 
-@media (max-width: 782px) {
-	.ft-footer-grid {
+.ft-fbottom__inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+	.ft-hrow__inner {
 		grid-template-columns: 1fr;
-		gap: 1.5rem;
+		justify-items: center;
+		text-align: center;
+	}
+
+	.ft-hslot--left,
+	.ft-hslot--center,
+	.ft-hslot--right {
+		justify-content: center;
+	}
+
+	.ft-features-grid,
+	.ft-fgrid--2,
+	.ft-fgrid--3,
+	.ft-fgrid--4 {
+		grid-template-columns: 1fr;
 	}
 }

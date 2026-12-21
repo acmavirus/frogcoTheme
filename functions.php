@@ -14,8 +14,10 @@ require_once get_theme_file_path( 'inc/options.php' );
 require_once get_theme_file_path( 'inc/license.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
 require_once get_theme_file_path( 'inc/frontend-hooks.php' );
+require_once get_theme_file_path( 'inc/layout-builder.php' );
 
 if ( is_admin() ) {
+	require_once get_theme_file_path( 'inc/builder-ui.php' );
 	require_once get_theme_file_path( 'inc/admin-page.php' );
 }
 
