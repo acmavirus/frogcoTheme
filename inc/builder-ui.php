@@ -177,8 +177,8 @@ function frogcotheme_render_footer_editor_panel( $active_tab ) {
 				<h3><?php esc_html_e( 'Lưới cột Footer', 'frogcotheme' ); ?></h3>
 			</div>
 			<div class="ft-fbuilder-grid" id="ft-fbuilder-grid" data-cols="<?php echo esc_attr( (string) $cols ); ?>">
-				<?php for ( $i = 1; $i <= 4; $i++ ) : $ck = 'col_' . $i; $items = $footer['slots'][ $ck ] ?? array(); ?>
-					<div class="ft-fbuilder-col <?php echo $i > $cols ? 'is-hidden' : ''; ?>" data-fcol="<?php echo esc_attr( $ck ); ?>">
+				<?php for ( $i = 1; $i <= $cols; $i++ ) : $ck = 'col_' . $i; $items = $footer['slots'][ $ck ] ?? array(); ?>
+					<div class="ft-fbuilder-col" data-fcol="<?php echo esc_attr( $ck ); ?>">
 						<input type="text" class="ft-fcol-title-input" data-fcol-title="<?php echo esc_attr( $ck ); ?>" value="<?php echo esc_attr( $footer['col_titles'][ $ck ] ?? '' ); ?>" placeholder="<?php echo esc_attr( sprintf( __( 'Tiêu đề cột %d', 'frogcotheme' ), $i ) ); ?>" />
 						<div class="ft-dropzone" data-scope="footer" data-slot="<?php echo esc_attr( $ck ); ?>">
 							<div class="ft-dropzone__items">
@@ -197,7 +197,15 @@ function frogcotheme_render_footer_editor_panel( $active_tab ) {
 			</div>
 
 			<div class="ft-fbuilder-bottom">
-				<?php foreach ( array( 'bottom_left' => __( 'Thanh dưới — Trái', 'frogcotheme' ), 'bottom_right' => __( 'Thanh dưới — Phải', 'frogcotheme' ) ) as $slot_key => $slot_label ) : $items = $footer['slots'][ $slot_key ] ?? array(); ?>
+				<?php
+				$bottom_slots = array(
+					'bottom_left'   => __( 'Trái', 'frogcotheme' ),
+					'bottom_center' => __( 'Giữa', 'frogcotheme' ),
+					'bottom_right'  => __( 'Phải', 'frogcotheme' ),
+				);
+				foreach ( $bottom_slots as $slot_key => $slot_label ) :
+					$items = $footer['slots'][ $slot_key ] ?? array();
+					?>
 					<div class="ft-dropzone" data-scope="footer" data-slot="<?php echo esc_attr( $slot_key ); ?>">
 						<span class="ft-dropzone__label"><?php echo esc_html( $slot_label ); ?></span>
 						<div class="ft-dropzone__items">

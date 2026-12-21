@@ -174,12 +174,13 @@ function frogcotheme_get_default_builder() {
 				'col_4' => '',
 			),
 			'slots'        => array(
-				'col_1'        => array( 'logo', 'tagline' ),
-				'col_2'        => array( 'contact' ),
-				'col_3'        => array( 'social' ),
-				'col_4'        => array( 'menu' ),
-				'bottom_left'  => array( 'copyright' ),
-				'bottom_right' => array(),
+				'col_1'         => array( 'logo', 'tagline' ),
+				'col_2'         => array( 'contact' ),
+				'col_3'         => array( 'social' ),
+				'col_4'         => array( 'menu' ),
+				'bottom_left'   => array( 'copyright' ),
+				'bottom_center' => array(),
+				'bottom_right'  => array(),
 			),
 		),
 	);
@@ -248,7 +249,7 @@ function frogcotheme_get_builder_settings() {
 			$footer['col_html'] = array_replace( $footer['col_html'], $saved['footer']['col_html'] );
 		}
 		if ( isset( $saved['footer']['slots'] ) && is_array( $saved['footer']['slots'] ) ) {
-			foreach ( array( 'col_1', 'col_2', 'col_3', 'col_4', 'bottom_left', 'bottom_right' ) as $sk ) {
+			foreach ( array( 'col_1', 'col_2', 'col_3', 'col_4', 'bottom_left', 'bottom_center', 'bottom_right' ) as $sk ) {
 				if ( array_key_exists( $sk, $saved['footer']['slots'] ) && is_array( $saved['footer']['slots'][ $sk ] ) ) {
 					$footer['slots'][ $sk ] = array_values( $saved['footer']['slots'][ $sk ] );
 				}
@@ -397,8 +398,9 @@ function frogcotheme_sanitize_builder( $input ) {
 		$out_f['col_html'][ $ck ]   = isset( $in_f['col_html'][ $ck ] ) ? wp_kses_post( (string) $in_f['col_html'][ $ck ] ) : '';
 		$out_f['slots'][ $ck ]      = frogcotheme_sanitize_element_list( $in_f['slots'][ $ck ] ?? array(), $footer_allowed );
 	}
-	$out_f['slots']['bottom_left']  = frogcotheme_sanitize_element_list( $in_f['slots']['bottom_left'] ?? array(), $footer_allowed );
-	$out_f['slots']['bottom_right'] = frogcotheme_sanitize_element_list( $in_f['slots']['bottom_right'] ?? array(), $footer_allowed );
+	$out_f['slots']['bottom_left']   = frogcotheme_sanitize_element_list( $in_f['slots']['bottom_left'] ?? array(), $footer_allowed );
+	$out_f['slots']['bottom_center'] = frogcotheme_sanitize_element_list( $in_f['slots']['bottom_center'] ?? array(), $footer_allowed );
+	$out_f['slots']['bottom_right']  = frogcotheme_sanitize_element_list( $in_f['slots']['bottom_right'] ?? array(), $footer_allowed );
 
 	return array(
 		'header' => $out_h,
@@ -717,12 +719,17 @@ function frogcotheme_render_builder_footer() {
 	echo '</div></div>';
 
 	$bl = $footer['slots']['bottom_left'] ?? array();
+	$bc = $footer['slots']['bottom_center'] ?? array();
 	$br = $footer['slots']['bottom_right'] ?? array();
-	if ( ! empty( $bl ) || ! empty( $br ) ) {
+	if ( ! empty( $bl ) || ! empty( $bc ) || ! empty( $br ) ) {
 		echo '<div class="ft-fbottom"><div class="ft-container ft-fbottom__inner">';
 		echo '<div class="ft-fbottom__left">';
 		foreach ( $bl as $el ) {
 			echo frogcotheme_render_footer_element( $el, 'bottom_left', $footer ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo '</div><div class="ft-fbottom__center">';
+		foreach ( $bc as $el ) {
+			echo frogcotheme_render_footer_element( $el, 'bottom_center', $footer ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		echo '</div><div class="ft-fbottom__right">';
 		foreach ( $br as $el ) {

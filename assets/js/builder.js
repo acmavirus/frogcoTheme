@@ -213,6 +213,10 @@
 			footerData.col_html = {};
 			footerData.slots = {};
 			['col_1', 'col_2', 'col_3', 'col_4'].forEach(function (ck) {
+				var $col = $('.ft-fbuilder-col[data-fcol="' + ck + '"]');
+				if (!$col.length) {
+					return; // Do not wipe columns hidden by current layout column count.
+				}
 				footerData.col_titles[ck] = $('[data-fcol-title="' + ck + '"]').val() || '';
 				footerData.col_html[ck] = $('[data-fcol-html="' + ck + '"]').val() || '';
 				footerData.slots[ck] = [];
@@ -220,7 +224,7 @@
 					footerData.slots[ck].push($(this).attr('data-element'));
 				});
 			});
-			['bottom_left', 'bottom_right'].forEach(function (sk) {
+			['bottom_left', 'bottom_center', 'bottom_right'].forEach(function (sk) {
 				footerData.slots[sk] = [];
 				$('.ft-dropzone[data-scope="footer"][data-slot="' + sk + '"] .ft-chip--placed').each(function () {
 					footerData.slots[sk].push($(this).attr('data-element'));
