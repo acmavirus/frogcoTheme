@@ -1,8 +1,8 @@
 <?php
 /**
  * Title: Hero
- * Slug: frogcotheme/hero
- * Categories: frogcotheme, banner
+ * Slug: frogco/hero
+ * Categories: frogco, banner
  * Viewport width: 1400
  * Description: Khối tiêu đề chính (Hero) cơ bản cho trang chủ.
  */

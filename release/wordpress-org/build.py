@@ -1,46 +1,54 @@
 import argparse
 import re
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZipFile
 
-release = Path(__file__).resolve().parent
-theme = release.parents[1]
 
-parser = argparse.ArgumentParser(description="Build the Frogco WordPress.org edition.")
-parser.add_argument("--output", type=Path, default=theme / "dist" / "frogco-wordpress-org.zip")
-parser.add_argument("--preview", action="store_true", help="Build a local preview before capturing the screenshot.")
-args = parser.parse_args()
+theme = Path(__file__).resolve().parents[2]
+is_installed_theme = theme.parent.name == "themes" and theme.parent.parent.name == "wp-content"
+outside = theme.parents[3] if is_installed_theme else theme.parent
 
-style = (theme / "style.css").read_text(encoding="utf-8")
-header = style.split("*/", 1)[0] + "*/"
-header = re.sub(r"^Update URI:.*\n", "", header, flags=re.M)
-header = re.sub(r"^Tested up to:.*$", "Tested up to: 7.0", header, flags=re.M)
-header = re.sub(r"^Description:.*$", "Description: A block theme for WordPress with light and dark styles, curated patterns, and layouts you can customize in the Site Editor.", header, flags=re.M)
-header = re.sub(r"^Tags:.*$", "Tags: blog, one-column, custom-colors, custom-menu, full-site-editing, block-patterns, style-variations, threaded-comments, translation-ready", header, flags=re.M)
+header = (theme / "style.css").read_text(encoding="utf-8").split("*/", 1)[0]
+version = re.search(r"^Version: ([0-9]+(?:\.[0-9]+){1,2})\s*$", header, re.M)
+if version is None:
+    raise SystemExit("Missing or invalid Version in style.css.")
 
-files = {"style.css": header + "\n\n" + (release / "style.css").read_text(encoding="utf-8")}
-for name in ("functions.php", "readme.txt", "parts/header.html", "parts/footer.html"):
-    files[name] = (release / name).read_bytes()
+parser = argparse.ArgumentParser(description="Package the Frogco theme for WordPress.org.")
+parser.add_argument(
+    "--output",
+    type=Path,
+    default=outside / "frogco-release" / f"frogco-wordpress-org-{version[1]}.zip",
+)
+output = parser.parse_args().output.resolve()
+if output.suffix.lower() != ".zip":
+    parser.error("--output must be a ZIP file.")
+if output.is_relative_to(theme.parent if is_installed_theme else theme):
+    parser.error("--output must be outside the installed themes directory.")
 
-files["theme.json"] = (theme / "theme.json").read_bytes()
-for path in sorted((theme / "styles").glob("*.json")):
-    files[path.relative_to(theme).as_posix()] = path.read_bytes()
-for path in sorted((theme / "templates").glob("*.html")):
-    content = path.read_text(encoding="utf-8")
-    content = re.sub(r"^\s*<!-- wp:shortcode -->\[frogco_breadcrumbs\]<!-- /wp:shortcode -->\n", "", content, flags=re.M)
-    content = content.replace('"area":"header","tagName":"div"', '"area":"header","tagName":"header"')
-    content = content.replace('"area":"footer","tagName":"div"', '"area":"footer","tagName":"footer"')
-    if "[frogco_" in content:
-        raise ValueError(f"Commercial shortcode in template: {path.name}")
-    files[path.relative_to(theme).as_posix()] = content
+commercial_files = ("inc/layout-builder.php", "inc/frontend-hooks.php", "inc/classic-mode.php", "inc/admin-page.php")
+leftovers = [name for name in commercial_files if (theme / name).exists()]
+leftovers.extend(str(path.relative_to(theme)) for path in theme.rglob("*.zip"))
+if leftovers or "Update URI:" in header:
+    raise SystemExit("Theme contains files or metadata from another edition: " + ", ".join(leftovers or ["Update URI"]))
 
-hero = (theme / "patterns" / "hero.php").read_text(encoding="utf-8")
-files["patterns/hero.php"] = hero.replace("frogcotheme/hero", "frogco/hero").replace("Categories: frogcotheme,", "Categories: frogco,")
-if not args.preview:
-    files["screenshot.png"] = (release / "screenshot.png").read_bytes()
+paths = [theme / name for name in ("functions.php", "readme.txt", "screenshot.png", "style.css", "theme.json")]
+paths.extend(
+    path
+    for folder, extension in (("parts", "html"), ("patterns", "php"), ("styles", "json"), ("templates", "html"))
+    for path in sorted((theme / folder).glob(f"*.{extension}"))
+)
+if theme / "templates" / "index.html" not in paths:
+    raise SystemExit("Missing templates/index.html.")
 
-args.output.parent.mkdir(parents=True, exist_ok=True)
-with ZipFile(args.output, "w", ZIP_DEFLATED) as archive:
-    for name, content in sorted(files.items()):
-        archive.writestr(f"frogco/{name}", content)
-print(args.output.resolve())
+output.parent.mkdir(parents=True, exist_ok=True)
+with NamedTemporaryFile(dir=output.parent, suffix=".tmp", delete=False) as temporary:
+    staging = Path(temporary.name)
+try:
+    with ZipFile(staging, "w", ZIP_DEFLATED) as archive:
+        for path in paths:
+            archive.write(path, Path("frogco") / path.relative_to(theme))
+    staging.replace(output)
+finally:
+    staging.unlink(missing_ok=True)
+print(output)

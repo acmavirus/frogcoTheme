@@ -1,28 +1,24 @@
-name: Build and Release Frogco
+name: Build Frogco for WordPress.org
 
 on:
-  push:
-    tags:
-      - 'v*'
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Package theme zip
-        run: |
-          mkdir -p dist/frogco
-          rsync -av --exclude='.git' --exclude='.github' --exclude='/.agents/' --exclude='/release/' --exclude='dist' --exclude='node_modules' --exclude='.DS_Store' ./ dist/frogco/
-          cd dist && zip -r frogco.zip frogco
+      - name: Package theme
+        run: python3 release/wordpress-org/build.py --output "${RUNNER_TEMP}/frogco-release/frogco-wordpress-org.zip"
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Store theme ZIP
+        uses: actions/upload-artifact@v4
         with:
-          files: dist/frogco.zip
-          generate_release_notes: true
+          name: frogco-wordpress-org
+          path: ${{ runner.temp }}/frogco-release/frogco-wordpress-org.zip
+          if-no-files-found: error

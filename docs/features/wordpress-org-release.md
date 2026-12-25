@@ -1,9 +1,18 @@
-﻿# Frogco cho WordPress.org
+# Frogco cho WordPress.org
 
-Từ thư mục gốc của theme, chạy `python release/wordpress-org/build.py` để tạo `dist/frogco-wordpress-org.zip`. Gói này có một thư mục gốc `frogco/`. Cài gói vào bản WordPress thử sạch, bật `WP_DEBUG` tại môi trường thử và chạy Theme Check cho theme vừa cài.
+T? th? m?c g?c c?a theme, ch?y `python release/wordpress-org/build.py`. Trong c?u tr?c WordPress c?c b? hi?n t?i, script l?u b?n ZIP c? s? phi?n b?n v?o th? m?c `frogco-release/` b?n ngo?i th? m?c c?i WordPress. C? th? d?ng `--output` ?? ch?n ???ng d?n kh?c b?n ngo?i `wp-content/themes/`. GitHub Actions l?u ZIP d??i d?ng artifact ?? t?i v? ki?m tra.
 
-Bản WordPress.org dùng Site Editor và block lõi để tùy chỉnh đầu trang, chân trang, điều hướng và nội dung. Gói chỉ chứa mã cần để dựng giao diện. Builder thương mại, shortcode, tùy chọn SEO và can thiệp phần head, quản lý license và updater GitHub thuộc bản phát hành riêng.
+## Chuy?n m?t site th? t? b?n th??ng m?i
 
-Ảnh `release/wordpress-org/screenshot.png` được chụp từ bản WordPress.org chạy trên WordPress Playground. Khi cập nhật giao diện, dùng `python release/wordpress-org/build.py --preview --output <duong-dan-tam>.zip` để dựng bản chụp mới, rồi chạy lại lệnh build chính thức.
+Theme Check qu?t to?n b? th? m?c theme ?? c?i, k? c? PHP kh?ng ???c th?c thi v? ZIP ??t b?n trong. Khi tr?n hai b?n v?o c?ng m?t th? m?c, header v? screenshot c? th? thu?c b?n m?i trong khi Theme Check v?n t?m th?y PHP t? b?n th??ng m?i.
 
-Website đã lưu template hoặc nội dung có shortcode của bản thương mại cần thử chuyển sang các block tương ứng trước khi dùng bản WordPress.org.
+1. Sao l?u th? m?c `wp-content/themes/frogco/` c? ra ngo?i `wp-content/themes/`.
+2. C?i ZIP m?i v?o m?t th? m?c `wp-content/themes/frogco/` s?ch. Sau khi gi?i n?n, ki?m tra th? m?c n?y kh?ng ch?a `inc/`, `dist/` ho?c ZIP.
+3. B?t `WP_DEBUG` tr?n m?i tr??ng th? v? ch?y Theme Check ??i v?i Frogco 1.4.4. Thi?t l?p debug thu?c c?u h?nh WordPress c?a m?i tr??ng ch?y ki?m tra.
+4. Ki?m tra c?c template ?? l?u trong Site Editor v? c?c trang c? c? shortcode tr??c khi chuy?n website ?ang d?ng b?n th??ng m?i. B?n WordPress.org d?ng block l?i v? Site Editor ?? d?ng ??u trang, ch?n trang v? ?i?u h??ng.
+
+Nh?nh Git c?c b? `frogco-commercial` l?u m? ngu?n v? workflow ph?t h?nh th??ng m?i tr??c khi chuy?n workspace hi?n t?i sang b?n WordPress.org. Gi? g?i WordPress.org ngo?i lu?ng GitHub Releases c? v? c?c site th??ng m?i c? tr?nh c?p nh?t ??c lu?ng ??.
+
+## Kiểm tra phiên bản 1.4.4
+
+Theme Check đạt 854 phép kiểm tra trên thư mục đang cài của site local `frogcotheme.dz` với WordPress 7.2, PHP CLI 8.3.10 và `WP_DEBUG` bật. Bản giải nén từ ZIP đạt 828 phép kiểm tra trong Playground với WordPress 7.0.9 và PHP 7.4.33. Cả hai báo cáo chỉ có thông tin xác nhận text domain `frogco`.
