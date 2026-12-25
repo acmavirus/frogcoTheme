@@ -1,6 +1,6 @@
 <?php
 /**
- * FrogcoTheme GitHub Releases Auto Updater.
+ * Frogco GitHub Releases Auto Updater.
  *
  * Checks https://api.github.com/repos/acmavirus/frogcoTheme/releases/latest
  * and integrates with WordPress native theme update checks.
@@ -9,7 +9,7 @@
  * - FROGCOTHEME_GITHUB_REPO  : Override owner/repo (default: acmavirus/frogcoTheme).
  * - FROGCOTHEME_GITHUB_TOKEN : Personal access token if the repository is private.
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.0.0
  */
 
@@ -91,7 +91,7 @@ function frogcotheme_fetch_github_release( $force = false ) {
 	$api_url = 'https://api.github.com/repos/' . $repo . '/releases/latest';
 	$headers = array(
 		'Accept'     => 'application/vnd.github+json',
-		'User-Agent' => 'FrogcoTheme-Updater/' . wp_get_theme()->get( 'Version' ) . '; ' . home_url( '/' ),
+		'User-Agent' => 'Frogco-Updater/' . wp_get_theme()->get( 'Version' ) . '; ' . home_url( '/' ),
 	);
 
 	$token = frogcotheme_get_github_token();
@@ -125,7 +125,7 @@ function frogcotheme_fetch_github_release( $force = false ) {
 	if ( 404 === $code ) {
 		$empty_result = array(
 			'status'     => 'no_release',
-			'message'    => __( 'Chưa có bản phát hành (Release) nào trên GitHub. Hãy tạo GitHub Release tag (ví dụ v1.0.1) để kích hoạt Auto Update.', 'frogcotheme' ),
+			'message'    => __( 'Chưa có bản phát hành (Release) nào trên GitHub. Hãy tạo GitHub Release tag (ví dụ v1.0.1) để kích hoạt Auto Update.', 'frogco' ),
 			'checked_at' => $checked_at,
 		);
 		set_transient( FROGCOTHEME_UPDATE_CACHE_KEY, $empty_result, 2 * HOUR_IN_SECONDS );
@@ -137,7 +137,7 @@ function frogcotheme_fetch_github_release( $force = false ) {
 			'status'     => 'error',
 			'message'    => sprintf(
 				/* translators: %d: HTTP status code */
-				__( 'Không thể kết nối GitHub API (HTTP %d).', 'frogcotheme' ),
+				__( 'Không thể kết nối GitHub API (HTTP %d).', 'frogco' ),
 				$code
 			),
 			'checked_at' => $checked_at,
@@ -150,7 +150,7 @@ function frogcotheme_fetch_github_release( $force = false ) {
 	if ( ! is_array( $body ) || empty( $body['tag_name'] ) ) {
 		$invalid = array(
 			'status'     => 'error',
-			'message'    => __( 'Dữ liệu Release từ GitHub không hợp lệ.', 'frogcotheme' ),
+			'message'    => __( 'Dữ liệu Release từ GitHub không hợp lệ.', 'frogco' ),
 			'checked_at' => $checked_at,
 		);
 		set_transient( FROGCOTHEME_UPDATE_CACHE_KEY, $invalid, 30 * MINUTE_IN_SECONDS );
@@ -313,13 +313,13 @@ function frogcotheme_github_http_headers( $args, $url ) {
 add_filter( 'http_request_args', 'frogcotheme_github_http_headers', 10, 2 );
 
 /**
- * AJAX handler for manual "Kiểm tra cập nhật ngay" button in FrogcoTheme Admin.
+ * AJAX handler for manual "Kiểm tra cập nhật ngay" button in Frogco Admin.
  */
 function frogcotheme_ajax_check_update() {
 	check_ajax_referer( 'frogcotheme_admin_nonce', 'nonce' );
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Bạn không có quyền thực hiện thao tác này.', 'frogcotheme' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'Bạn không có quyền thực hiện thao tác này.', 'frogco' ) ), 403 );
 	}
 
 	delete_transient( FROGCOTHEME_UPDATE_CACHE_KEY );
@@ -363,10 +363,10 @@ function frogcotheme_ajax_check_update() {
 			'message'         => $has_update
 				? sprintf(
 					/* translators: %s: remote version number */
-					__( 'Có phiên bản mới: v%s. Vào Dashboard → Updates để cập nhật.', 'frogcotheme' ),
+					__( 'Có phiên bản mới: v%s. Vào Dashboard → Updates để cập nhật.', 'frogco' ),
 					$release['version']
 				)
-				: __( 'Bạn đang sử dụng phiên bản mới nhất.', 'frogcotheme' ),
+				: __( 'Bạn đang sử dụng phiên bản mới nhất.', 'frogco' ),
 		)
 	);
 }

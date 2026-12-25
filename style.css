@@ -1,9 +1,9 @@
 /*
-Theme Name: FrogcoTheme
+Theme Name: Frogco
 Theme URI: https://github.com/acmavirus/frogcoTheme
 Update URI: https://github.com/acmavirus/frogcoTheme
-Author: Frogco
-Author URI: https://example.com
+Author: Frogco.org
+Author URI: https://frogco.org
 Description: Block theme chuẩn WordPress 7.0+ (Full Site Editing, theme.json v3) tích hợp Header / Body / Footer Editor kiểu Flatsome.
 Requires at least: 7.0
 Tested up to: 7.2
@@ -11,7 +11,7 @@ Requires PHP: 7.4
 Version: 1.4.3
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Text Domain: frogcotheme
+Text Domain: frogco
 Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, featured-images, full-site-editing, block-patterns, rtl-language-support, sticky-post, threaded-comments, translation-ready, wide-blocks, block-styles, style-variations, accessibility-ready
 */
 
@@ -171,6 +171,34 @@ Tags: one-column, custom-colors, custom-menu, custom-logo, editor-style, feature
 .ft-site-main {
 	padding-top: var(--ft-main-py, 48px);
 	padding-bottom: var(--ft-main-py, 48px);
+}
+
+.ft-main-with-sidebar {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--ft-sidebar-gap, 36px);
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin-inline: auto;
+}
+
+@media (min-width: 960px) {
+	.ft-main-with-sidebar {
+		grid-template-columns: minmax(0, 1fr) min(var(--ft-sidebar-width, 300px), 35%);
+	}
+	.ft-main-with-sidebar--left {
+		grid-template-columns: min(var(--ft-sidebar-width, 300px), 35%) minmax(0, 1fr);
+	}
+	.ft-main-with-sidebar--left > .ft-site-main {
+		grid-column: 2;
+		grid-row: 1;
+	}
+	.ft-main-with-sidebar--left > .ft-sidebar-widgets {
+		grid-column: 1;
+		grid-row: 1;
+	}
+	.ft-main-with-sidebar > .ft-sidebar-widgets {
+		padding-block: var(--ft-main-py, 48px);
+	}
 }
 
 .ft-breadcrumbs ol {

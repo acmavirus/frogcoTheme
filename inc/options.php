@@ -1,8 +1,8 @@
 <?php
 /**
- * FrogcoTheme options schema, defaults, getters, and sanitization.
+ * Frogco options schema, defaults, getters, and sanitization.
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.0.0
  */
 
@@ -203,7 +203,7 @@ function frogcotheme_sanitize_choice( $value, $allowed, $fallback ) {
 }
 
 /**
- * Sanitizes the full FrogcoTheme options array.
+ * Sanitizes the full Frogco options array.
  *
  * @param mixed $input Raw submitted settings.
  * @return array<string, mixed>
@@ -219,11 +219,18 @@ function frogcotheme_sanitize_settings( $input ) {
 		return wp_parse_args( $current, $defaults );
 	}
 
+	// WordPress Settings API and AJAX callers pass unslashed values.
+	foreach ( array_intersect_key( $input, $defaults ) as $key => $value ) {
+		if ( ! is_scalar( $value ) ) {
+			$input[ $key ] = $current[ $key ] ?? $defaults[ $key ];
+		}
+	}
+
 	$output = array();
 
 	// Branding.
-	$output['brand_name']    = isset( $input['brand_name'] ) ? sanitize_text_field( wp_unslash( $input['brand_name'] ) ) : $defaults['brand_name'];
-	$output['brand_tagline'] = isset( $input['brand_tagline'] ) ? sanitize_text_field( wp_unslash( $input['brand_tagline'] ) ) : $defaults['brand_tagline'];
+	$output['brand_name']    = isset( $input['brand_name'] ) ? sanitize_text_field( $input['brand_name'] ) : $defaults['brand_name'];
+	$output['brand_tagline'] = isset( $input['brand_tagline'] ) ? sanitize_text_field( $input['brand_tagline'] ) : $defaults['brand_tagline'];
 	$output['logo_id']       = isset( $input['logo_id'] ) ? absint( $input['logo_id'] ) : 0;
 	$output['logo_dark_id']  = isset( $input['logo_dark_id'] ) ? absint( $input['logo_dark_id'] ) : 0;
 	$output['logo_width']    = frogcotheme_sanitize_int_range( $input['logo_width'] ?? $defaults['logo_width'], 40, 480, $defaults['logo_width'] );
@@ -252,17 +259,17 @@ function frogcotheme_sanitize_settings( $input ) {
 
 	// Header & Footer.
 	$output['topbar_enable']          = ! empty( $input['topbar_enable'] );
-	$output['topbar_text']            = isset( $input['topbar_text'] ) ? wp_kses_post( wp_unslash( $input['topbar_text'] ) ) : '';
+	$output['topbar_text']            = isset( $input['topbar_text'] ) ? wp_kses_post( $input['topbar_text'] ) : '';
 	$output['topbar_bg']              = frogcotheme_sanitize_hex( $input['topbar_bg'] ?? '', $defaults['topbar_bg'] );
 	$output['topbar_color']           = frogcotheme_sanitize_hex( $input['topbar_color'] ?? '', $defaults['topbar_color'] );
-	$output['footer_copyright']       = isset( $input['footer_copyright'] ) ? wp_kses_post( wp_unslash( $input['footer_copyright'] ) ) : $defaults['footer_copyright'];
+	$output['footer_copyright']       = isset( $input['footer_copyright'] ) ? wp_kses_post( $input['footer_copyright'] ) : $defaults['footer_copyright'];
 	$output['footer_show_powered_by'] = ! empty( $input['footer_show_powered_by'] );
 
 	// Contact Information.
-	$output['contact_email']   = isset( $input['contact_email'] ) ? sanitize_email( wp_unslash( $input['contact_email'] ) ) : '';
-	$output['contact_phone']   = isset( $input['contact_phone'] ) ? sanitize_text_field( wp_unslash( $input['contact_phone'] ) ) : '';
-	$output['contact_address'] = isset( $input['contact_address'] ) ? sanitize_text_field( wp_unslash( $input['contact_address'] ) ) : '';
-	$output['contact_hours']   = isset( $input['contact_hours'] ) ? sanitize_text_field( wp_unslash( $input['contact_hours'] ) ) : '';
+	$output['contact_email']   = isset( $input['contact_email'] ) ? sanitize_email( $input['contact_email'] ) : '';
+	$output['contact_phone']   = isset( $input['contact_phone'] ) ? sanitize_text_field( $input['contact_phone'] ) : '';
+	$output['contact_address'] = isset( $input['contact_address'] ) ? sanitize_text_field( $input['contact_address'] ) : '';
+	$output['contact_hours']   = isset( $input['contact_hours'] ) ? sanitize_text_field( $input['contact_hours'] ) : '';
 
 	// Social Links.
 	$social_fields = array(
@@ -275,7 +282,7 @@ function frogcotheme_sanitize_settings( $input ) {
 		'social_zalo',
 	);
 	foreach ( $social_fields as $field ) {
-		$output[ $field ] = isset( $input[ $field ] ) ? esc_url_raw( trim( wp_unslash( $input[ $field ] ) ) ) : '';
+		$output[ $field ] = isset( $input[ $field ] ) ? esc_url_raw( trim( $input[ $field ] ) ) : '';
 	}
 
 	// SEO & Sharing.
@@ -293,12 +300,12 @@ function frogcotheme_sanitize_settings( $input ) {
 	$output['enable_classic_widgets'] = ! empty( $input['enable_classic_widgets'] );
 
 	// Custom Code (require unfiltered_html for raw scripts; strip tags otherwise).
-	$raw_css = isset( $input['custom_css'] ) ? (string) wp_unslash( $input['custom_css'] ) : '';
+	$raw_css = isset( $input['custom_css'] ) ? (string) $input['custom_css'] : '';
 	$output['custom_css'] = wp_strip_all_tags( $raw_css );
 
 	if ( current_user_can( 'unfiltered_html' ) ) {
-		$output['custom_head_code']   = isset( $input['custom_head_code'] ) ? (string) wp_unslash( $input['custom_head_code'] ) : '';
-		$output['custom_footer_code'] = isset( $input['custom_footer_code'] ) ? (string) wp_unslash( $input['custom_footer_code'] ) : '';
+		$output['custom_head_code']   = isset( $input['custom_head_code'] ) ? (string) $input['custom_head_code'] : '';
+		$output['custom_footer_code'] = isset( $input['custom_footer_code'] ) ? (string) $input['custom_footer_code'] : '';
 	} else {
 		$output['custom_head_code']   = isset( $current['custom_head_code'] ) ? (string) $current['custom_head_code'] : '';
 		$output['custom_footer_code'] = isset( $current['custom_footer_code'] ) ? (string) $current['custom_footer_code'] : '';

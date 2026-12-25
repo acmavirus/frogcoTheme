@@ -10,6 +10,7 @@
 	var tree = Array.isArray(cfg.blocks) ? cfg.blocks : [];
 	var elTypes = cfg.blockTypes || {};
 	var editMode = 'blocks';
+	var htmlBaseline = '';
 	var expanded = {};
 	var selectedPath = null; // e.g. "0.0.1"
 	var modalCtx = null;
@@ -676,7 +677,21 @@
 	$('[data-pe-mode]').on('click', function () {
 		var next = $(this).attr('data-pe-mode');
 		if (next === editMode) { return; }
-		if (next === 'html') { $rawHtml.val(compileTree(tree, false)); }
+		if (next === 'html') {
+			htmlBaseline = compileTree(tree, false);
+			$rawHtml.val(htmlBaseline);
+		} else if ($rawHtml.val() !== htmlBaseline) {
+			var html = $rawHtml.val();
+			tree = [];
+			if (html.trim()) {
+				var section = makeSection('HTML', [12], { padding_y: 0 });
+				section.children[0].data.gap = 0;
+				section.children[0].children[0].children.push({ type: 'html', data: { content: html } });
+				tree.push(section);
+			}
+			expanded = { '0': true, '0.0': true, '0.0.0': true };
+			showTreeView();
+		}
 		editMode = next;
 		$('[data-pe-mode]').removeClass('is-active');
 		$(this).addClass('is-active');
@@ -714,7 +729,12 @@
 			.done(function (res) {
 				if (res && res.success) {
 					if (res.data && Array.isArray(res.data.blocks)) { tree = res.data.blocks; }
-					if (res.data && typeof res.data.raw_html === 'string') { $rawHtml.val(res.data.raw_html); }
+					if (res.data && typeof res.data.raw_html === 'string') {
+						htmlBaseline = res.data.raw_html;
+						$rawHtml.val(htmlBaseline);
+					}
+					if (res.data && res.data.previewUrl) { cfg.previewUrl = res.data.previewUrl; }
+					if (res.data && res.data.status) { $('#ft-pe-status').val(res.data.status); }
 					notify(res.data && res.data.message ? res.data.message : 'Đã lưu nội dung.', 'success');
 					reloadPreview();
 				} else {

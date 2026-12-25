@@ -345,7 +345,7 @@
 
 	// Copy system info report.
 	$('#ft-copy-sysinfo').on('click', function () {
-		var lines = ['FrogcoTheme System Info'];
+		var lines = ['Frogco System Info'];
 		$('#ft-sysinfo-table tr').each(function () {
 			var key = $(this).find('th').text().trim();
 			var val = $(this).find('td').text().trim();

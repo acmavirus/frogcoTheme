@@ -1,8 +1,8 @@
 <?php
 /**
- * FrogcoTheme functions and definitions.
+ * Frogco functions and definitions.
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.0.0
  */
 
@@ -79,8 +79,8 @@ if ( ! function_exists( 'frogcotheme_register_pattern_categories' ) ) {
 		register_block_pattern_category(
 			'frogcotheme',
 			array(
-				'label'       => __( 'FrogcoTheme', 'frogcotheme' ),
-				'description' => __( 'Các pattern giao diện của FrogcoTheme.', 'frogcotheme' ),
+				'label'       => __( 'Frogco', 'frogco' ),
+				'description' => __( 'Các pattern giao diện của Frogco.', 'frogco' ),
 			)
 		);
 	}

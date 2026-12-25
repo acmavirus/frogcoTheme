@@ -2,10 +2,10 @@
 /**
  * Built-in Classic Editor and Classic Widgets integration.
  *
- * Enabled by default in FrogcoTheme and toggleable under
- * FrogcoTheme -> SEO & Tối ưu.
+ * Enabled by default in Frogco and toggleable under
+ * Frogco -> SEO & Tối ưu.
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.3.2
  */
 
@@ -35,9 +35,9 @@ add_action( 'init', 'frogcotheme_apply_classic_mode', 1 );
 function frogcotheme_register_classic_sidebars() {
 	register_sidebar(
 		array(
-			'name'          => __( 'Sidebar chính', 'frogcotheme' ),
+			'name'          => __( 'Sidebar chính', 'frogco' ),
 			'id'            => 'ft-sidebar-primary',
-			'description'   => __( 'Khu vực widget hiển thị ở cột bên cạnh nội dung chính.', 'frogcotheme' ),
+			'description'   => __( 'Khu vực widget hiển thị ở cột bên cạnh nội dung chính.', 'frogco' ),
 			'before_widget' => '<section id="%1$s" class="widget ft-widget %2$s">',
 			'after_widget'  => '</section>',
 			'before_title'  => '<h3 class="widget-title ft-widget__title">',
@@ -47,9 +47,9 @@ function frogcotheme_register_classic_sidebars() {
 
 	register_sidebar(
 		array(
-			'name'          => __( 'Widget chân trang', 'frogcotheme' ),
+			'name'          => __( 'Widget chân trang', 'frogco' ),
 			'id'            => 'ft-sidebar-footer',
-			'description'   => __( 'Khu vực widget phụ dành cho phần chân trang.', 'frogcotheme' ),
+			'description'   => __( 'Khu vực widget phụ dành cho phần chân trang.', 'frogco' ),
 			'before_widget' => '<section id="%1$s" class="widget ft-widget %2$s">',
 			'after_widget'  => '</section>',
 			'before_title'  => '<h3 class="widget-title ft-widget__title">',

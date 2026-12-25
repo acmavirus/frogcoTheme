@@ -6,7 +6,7 @@
  * Section -> Row -> Column -> Element
  * so imported content is 100% editable in Layers, Inspector, and iframe preview.
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.4.3
  */
 
@@ -23,9 +23,9 @@ function frogcotheme_get_page_templates() {
 	return array(
 		array(
 			'id'        => 'home-agency',
-			'name'      => __( 'Trang chủ Doanh nghiệp', 'frogcotheme' ),
-			'category'  => __( 'Trang chủ', 'frogcotheme' ),
-			'desc'      => __( 'Hero căn giữa + 3 cột Dịch vụ + 2 cột Giới thiệu + CTA.', 'frogcotheme' ),
+			'name'      => __( 'Trang chủ Doanh nghiệp', 'frogco' ),
+			'category'  => __( 'Trang chủ', 'frogco' ),
+			'desc'      => __( 'Hero căn giữa + 3 cột Dịch vụ + 2 cột Giới thiệu + CTA.', 'frogco' ),
 			'wireframe' => 'hero-3-2-cta',
 			'tree'      => array(
 				array(
@@ -147,9 +147,9 @@ function frogcotheme_get_page_templates() {
 		),
 		array(
 			'id'        => 'landing-sales',
-			'name'      => __( 'Landing Page & Bảng giá', 'frogcotheme' ),
-			'category'  => __( 'Landing', 'frogcotheme' ),
-			'desc'      => __( 'Hero bán hàng + 3 điểm nổi bật + Bảng giá 3 gói.', 'frogcotheme' ),
+			'name'      => __( 'Landing Page & Bảng giá', 'frogco' ),
+			'category'  => __( 'Landing', 'frogco' ),
+			'desc'      => __( 'Hero bán hàng + 3 điểm nổi bật + Bảng giá 3 gói.', 'frogco' ),
 			'wireframe' => 'hero-pricing',
 			'tree'      => array(
 				array(
@@ -229,9 +229,9 @@ function frogcotheme_get_page_templates() {
 		),
 		array(
 			'id'        => 'about-us',
-			'name'      => __( 'Trang Giới thiệu', 'frogcotheme' ),
-			'category'  => __( 'Nội dung', 'frogcotheme' ),
-			'desc'      => __( 'Tiêu đề + 2 cột Câu chuyện + 3 cột Giá trị cốt lõi.', 'frogcotheme' ),
+			'name'      => __( 'Trang Giới thiệu', 'frogco' ),
+			'category'  => __( 'Nội dung', 'frogco' ),
+			'desc'      => __( 'Tiêu đề + 2 cột Câu chuyện + 3 cột Giá trị cốt lõi.', 'frogco' ),
 			'wireframe' => 'about-2-3',
 			'tree'      => array(
 				array(
@@ -319,9 +319,9 @@ function frogcotheme_get_page_templates() {
 		),
 		array(
 			'id'        => 'services',
-			'name'      => __( 'Trang Dịch vụ', 'frogcotheme' ),
-			'category'  => __( 'Nội dung', 'frogcotheme' ),
-			'desc'      => __( 'Banner + 2 hàng × 3 thẻ Dịch vụ + CTA.', 'frogcotheme' ),
+			'name'      => __( 'Trang Dịch vụ', 'frogco' ),
+			'category'  => __( 'Nội dung', 'frogco' ),
+			'desc'      => __( 'Banner + 2 hàng × 3 thẻ Dịch vụ + CTA.', 'frogco' ),
 			'wireframe' => 'grid-6',
 			'tree'      => array(
 				array(
@@ -366,9 +366,9 @@ function frogcotheme_get_page_templates() {
 		),
 		array(
 			'id'        => 'contact-page',
-			'name'      => __( 'Trang Liên hệ', 'frogcotheme' ),
-			'category'  => __( 'Liên hệ', 'frogcotheme' ),
-			'desc'      => __( 'Tự động lấy thông tin liên hệ & mạng xã hội từ FrogcoTheme Admin.', 'frogcotheme' ),
+			'name'      => __( 'Trang Liên hệ', 'frogco' ),
+			'category'  => __( 'Liên hệ', 'frogco' ),
+			'desc'      => __( 'Tự động lấy thông tin liên hệ & mạng xã hội từ Frogco Admin.', 'frogco' ),
 			'wireframe' => 'contact-2',
 			'tree'      => array(
 				array(
@@ -384,7 +384,7 @@ function frogcotheme_get_page_templates() {
 									'data'     => array( 'span' => 6, 'align' => 'left', 'bg' => '', 'padding' => 0 ),
 									'children' => array(
 										array( 'type' => 'heading', 'data' => array( 'text' => 'Liên hệ với chúng tôi', 'level' => 'h2', 'align' => 'left' ) ),
-										array( 'type' => 'text', 'data' => array( 'content' => 'Thông tin dưới đây được đồng bộ tự động từ cài đặt FrogcoTheme.' ) ),
+										array( 'type' => 'text', 'data' => array( 'content' => 'Thông tin dưới đây được đồng bộ tự động từ cài đặt Frogco.' ) ),
 										array( 'type' => 'html', 'data' => array( 'content' => '[frogco_contact_list]' ) ),
 										array( 'type' => 'html', 'data' => array( 'content' => '[frogco_social]' ) ),
 									),

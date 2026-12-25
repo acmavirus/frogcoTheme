@@ -1,8 +1,8 @@
 <?php
 /**
- * Applies FrogcoTheme options on the front end.
+ * Applies Frogco options on the front end.
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.0.0
  */
 
@@ -18,30 +18,18 @@ function frogcotheme_enqueue_dynamic_styles() {
 
 	$css = sprintf(
 		':root{'
-		. '--wp--preset--color--primary:%1$s;'
-		. '--wp--preset--color--primary-dark:%2$s;'
-		. '--wp--preset--color--base:%3$s;'
-		. '--wp--preset--color--contrast:%4$s;'
-		. '--wp--preset--color--surface:%5$s;'
-		. '--wp--preset--color--muted:%6$s;'
-		. '--wp--style--global--content-size:%7$dpx;'
-		. '--wp--style--global--wide-size:%8$dpx;'
-		. '--ft-radius:%9$dpx;'
-		. '--ft-logo-width:%10$dpx;'
-		. '--ft-base-font-size:%11$dpx;'
-		. '--ft-base-line-height:%12$s;'
-		. '--ft-heading-weight:%13$s;'
+		. '--wp--style--global--content-size:%1$dpx;'
+		. '--wp--style--global--wide-size:%2$dpx;'
+		. '--ft-radius:%3$dpx;'
+		. '--ft-logo-width:%4$dpx;'
+		. '--ft-base-font-size:%5$dpx;'
+		. '--ft-base-line-height:%6$s;'
+		. '--ft-heading-weight:%7$s;'
 		. '}'
 		. 'body{font-size:var(--ft-base-font-size);line-height:var(--ft-base-line-height);}'
 		. 'h1,h2,h3,h4,h5,h6{font-weight:var(--ft-heading-weight);}'
 		. '.wp-element-button,.wp-block-button__link{border-radius:var(--ft-radius);}'
 		. '.custom-logo{max-width:var(--ft-logo-width);height:auto;}',
-		esc_attr( $options['color_primary'] ),
-		esc_attr( $options['color_primary_dark'] ),
-		esc_attr( $options['color_base'] ),
-		esc_attr( $options['color_contrast'] ),
-		esc_attr( $options['color_surface'] ),
-		esc_attr( $options['color_muted'] ),
 		(int) $options['content_width'],
 		(int) $options['wide_width'],
 		(int) $options['border_radius'],
@@ -51,13 +39,21 @@ function frogcotheme_enqueue_dynamic_styles() {
 		esc_attr( $options['heading_weight'] )
 	);
 
+	$defaults = frogcotheme_get_default_options();
+	foreach ( array( 'primary', 'primary-dark', 'base', 'contrast', 'surface', 'muted' ) as $slug ) {
+		$key   = 'color_' . str_replace( '-', '_', $slug );
+		$color = frogcotheme_sanitize_hex( $options[ $key ], $defaults[ $key ] );
+		if ( $color !== $defaults[ $key ] ) {
+			$css .= sprintf( ':root{--wp--preset--color--%s:%s;}', $slug, $color );
+		}
+	}
+
 	if ( ! empty( $options['smooth_scroll'] ) ) {
-		$css .= 'html{scroll-behavior:smooth;}';
+		$css .= '@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth;}}';
 	}
 
 	if ( ! empty( $options['sticky_header'] ) ) {
-		$css .= 'header.wp-block-template-part{position:sticky;top:0;z-index:50;background:var(--wp--preset--color--base);}';
-		$css .= '.admin-bar header.wp-block-template-part{top:32px;}@media(max-width:782px){.admin-bar header.wp-block-template-part{top:46px;}}';
+		$css .= ':is(header.wp-block-template-part,.wp-block-template-part:has(>.ft-site-header)){position:sticky;top:var(--wp-admin--admin-bar--position-offset,0px);z-index:50;background:var(--wp--preset--color--base);}';
 	}
 
 	if ( ! empty( $options['topbar_enable'] ) && '' !== trim( (string) $options['topbar_text'] ) ) {
@@ -101,7 +97,7 @@ function frogcotheme_render_topbar() {
 		return;
 	}
 
-	echo '<div class="ft-topbar" role="region" aria-label="' . esc_attr__( 'Announcement bar', 'frogcotheme' ) . '">' . wp_kses_post( $text ) . '</div>';
+	echo '<div class="ft-topbar" role="region" aria-label="' . esc_attr__( 'Announcement bar', 'frogco' ) . '">' . wp_kses_post( $text ) . '</div>';
 }
 add_action( 'wp_body_open', 'frogcotheme_render_topbar' );
 
@@ -155,7 +151,7 @@ add_action( 'wp_head', 'frogcotheme_output_head_meta', 5 );
 function frogcotheme_output_footer_extras() {
 	if ( frogcotheme_get_option( 'back_to_top', true ) ) {
 		?>
-		<button type="button" class="ft-back-to-top" aria-label="<?php esc_attr_e( 'Back to top', 'frogcotheme' ); ?>">
+		<button type="button" class="ft-back-to-top" aria-label="<?php esc_attr_e( 'Back to top', 'frogco' ); ?>">
 			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<path d="M18 15l-6-6-6 6" />
 			</svg>
@@ -167,7 +163,7 @@ function frogcotheme_output_footer_extras() {
 			window.addEventListener('scroll',function(){
 				if(window.scrollY>320){btn.classList.add('is-visible');}else{btn.classList.remove('is-visible');}
 			},{passive:true});
-			btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+			btn.addEventListener('click',function(){window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});});
 		})();
 		</script>
 		<?php
@@ -181,7 +177,7 @@ function frogcotheme_output_footer_extras() {
 add_action( 'wp_footer', 'frogcotheme_output_footer_extras', 20 );
 
 /**
- * Applies performance toggles configured in FrogcoTheme Admin.
+ * Applies performance toggles configured in Frogco Admin.
  */
 function frogcotheme_apply_performance_options() {
 	$options = frogcotheme_get_all_options();
@@ -191,6 +187,8 @@ function frogcotheme_apply_performance_options() {
 		remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
 		remove_action( 'wp_print_styles', 'print_emoji_styles' );
 		remove_action( 'admin_print_styles', 'print_emoji_styles' );
+		remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+		remove_action( 'admin_enqueue_scripts', 'wp_enqueue_emoji_styles' );
 		remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
 		remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
 		remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
@@ -212,7 +210,9 @@ function frogcotheme_apply_performance_options() {
 	}
 
 	if ( ! empty( $options['lazy_load_iframes'] ) ) {
-		add_filter( 'wp_lazy_loading_enabled', '__return_true', 10, 2 );
+		add_filter( 'wp_lazy_loading_enabled', static function ( $enabled, $tag_name ) {
+			return 'iframe' === $tag_name ? true : $enabled;
+		}, 10, 2 );
 	}
 }
 add_action( 'init', 'frogcotheme_apply_performance_options' );
@@ -282,7 +282,7 @@ function frogcotheme_social_shortcode() {
 		);
 	}
 
-	return '<nav class="ft-social-links" aria-label="' . esc_attr__( 'Social links', 'frogcotheme' ) . '">' . implode( ' ', $items ) . '</nav>';
+	return '<nav class="ft-social-links" aria-label="' . esc_attr__( 'Social links', 'frogco' ) . '">' . implode( ' ', $items ) . '</nav>';
 }
 add_shortcode( 'frogco_social', 'frogcotheme_social_shortcode' );
 
@@ -299,7 +299,7 @@ function frogcotheme_copyright_shortcode() {
 
 	$output = wp_kses_post( $text );
 	if ( frogcotheme_get_option( 'footer_show_powered_by', false ) ) {
-		$output .= ' &middot; ' . esc_html__( 'Powered by FrogcoTheme', 'frogcotheme' );
+		$output .= ' &middot; ' . esc_html__( 'Powered by Frogco', 'frogco' );
 	}
 
 	return '<span class="ft-copyright">' . $output . '</span>';
@@ -332,25 +332,23 @@ function frogcotheme_is_dark_color( $hex ) {
 /**
  * Adds ft-is-dark-theme body class when the active background color is dark.
  *
- * Works with both FrogcoTheme Admin color_base and Site Editor Dark style variation.
+ * Works with both Frogco Admin color_base and Site Editor Dark style variation.
  *
  * @param array<int,string> $classes Existing body classes.
  * @return array<int,string>
  */
 function frogcotheme_body_classes( $classes ) {
-	$bg_color = (string) frogcotheme_get_option( 'color_base', '#FFFFFF' );
+	$default  = frogcotheme_get_default_options()['color_base'];
+	$bg_color = frogcotheme_sanitize_hex( frogcotheme_get_option( 'color_base', $default ), $default );
 
 	// If Site Editor global styles explicitly override palette base to a dark shade, honor it.
-	if ( function_exists( 'wp_get_global_settings' ) ) {
-		$palette = wp_get_global_settings( array( 'color', 'palette', 'theme' ) );
-		if ( is_array( $palette ) ) {
-			foreach ( $palette as $item ) {
+	if ( $default === $bg_color ) {
+		$palette = wp_get_global_settings( array( 'color', 'palette' ) );
+		foreach ( array( 'custom', 'theme' ) as $origin ) {
+			foreach ( $palette[ $origin ] ?? array() as $item ) {
 				if ( isset( $item['slug'], $item['color'] ) && 'base' === $item['slug'] ) {
-					$saved = get_option( FROGCOTHEME_OPTION_KEY, array() );
-					if ( ! is_array( $saved ) || empty( $saved['color_base'] ) ) {
-						$bg_color = (string) $item['color'];
-					}
-					break;
+					$bg_color = (string) $item['color'];
+					break 2;
 				}
 			}
 		}
@@ -391,10 +389,10 @@ add_shortcode( 'frogco_tagline', 'frogcotheme_tagline_shortcode' );
  */
 function frogcotheme_contact_list_shortcode() {
 	$rows = array(
-		'phone'   => __( 'Điện thoại', 'frogcotheme' ),
-		'email'   => __( 'Email', 'frogcotheme' ),
-		'address' => __( 'Địa chỉ', 'frogcotheme' ),
-		'hours'   => __( 'Giờ làm việc', 'frogcotheme' ),
+		'phone'   => __( 'Điện thoại', 'frogco' ),
+		'email'   => __( 'Email', 'frogco' ),
+		'address' => __( 'Địa chỉ', 'frogco' ),
+		'hours'   => __( 'Giờ làm việc', 'frogco' ),
 	);
 
 	$items = array();

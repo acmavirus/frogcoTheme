@@ -1,4 +1,4 @@
-name: Build and Release FrogcoTheme
+name: Build and Release Frogco
 
 on:
   push:
@@ -17,12 +17,12 @@ jobs:
 
       - name: Package theme zip
         run: |
-          mkdir -p dist/frogcoTheme
-          rsync -av --exclude='.git' --exclude='.github' --exclude='dist' --exclude='node_modules' --exclude='.DS_Store' ./ dist/frogcoTheme/
-          cd dist && zip -r frogcoTheme.zip frogcoTheme
+          mkdir -p dist/frogco
+          rsync -av --exclude='.git' --exclude='.github' --exclude='/.agents/' --exclude='/release/' --exclude='dist' --exclude='node_modules' --exclude='.DS_Store' ./ dist/frogco/
+          cd dist && zip -r frogco.zip frogco
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/frogcoTheme.zip
+          files: dist/frogco.zip
           generate_release_notes: true

@@ -1,0 +1,14 @@
+---
+name: wp-theme-directory-review
+description: Audit or prepare a WordPress theme release for the WordPress.org Theme Directory. Use for store submission, Theme Check, reviewer feedback, or verifying the exact theme ZIP before upload.
+---
+
+# WordPress.org Theme Directory review
+
+1. Confirm the target is WordPress.org and identify the intended version, slug, supported WordPress/PHP versions, and release ZIP. Run `node .agents/skills/wp-project-triage/scripts/detect_wp_project.mjs` from the theme root. For block themes, apply `wp-block-themes` and verify that `style.css`, `readme.txt`, `theme.json`, and `templates/index.html` are present in the package.
+2. Read the current [Theme Review Requirements](https://make.wordpress.org/themes/handbook/review/required/) and [review process](https://make.wordpress.org/themes/handbook/review/) before classifying issues. Compare the actual files and behavior with the requirements. Treat results from earlier reviews as leads to recheck.
+3. Review naming, slug, text domain, metadata, copyright, licenses and asset attribution. Check the screenshot against the handbook if included. Use `wp-i18n-audit` for gettext and escaping, and `wp-utf8-text` when investigating encoding failures. Validate `Tested up to` against the versions actually tested.
+4. Trace theme initialization, admin routes, update hooks, and remote requests to identify plugin functionality and unexpected network activity. In Frogco, inspect the GitHub updater, licensing, SEO settings, custom head/footer code, and standalone content editor. Distinguish a documented violation from a feature that needs clarification from the Themes Team. Treat any removal, relocation, or rename as a change to review with the user when the task is an audit only.
+5. Build or inspect the exact ZIP locally. Confirm that it contains a single theme folder with the intended slug, runtime dependencies, license and credits. Check for development files, agent instructions, secrets, and code outside the intended release scope.
+6. Install that ZIP on a disposable WordPress instance using `wp-playground` and, if useful, `blueprint`. Run [Theme Check](https://wordpress.org/plugins/theme-check/), enable `WP_DEBUG`, and check clean activation, PHP compatibility, Site Editor saves, templates, mobile, keyboard focus, and empty states. Use [Theme Unit Test data](https://developer.wordpress.org/themes/releasing-your-theme/theme-unit-test/) only in the disposable instance. Apply the [accessibility-ready requirements](https://make.wordpress.org/themes/handbook/review/accessibility/required/) when the theme declares that tag.
+7. Report blockers first with file or artifact evidence and the corresponding requirement. Record the ZIP, tested versions, checks that passed, and checks still pending. For a submission task, use the [official upload page](https://wordpress.org/themes/upload/) only when the user has authorized the upload.

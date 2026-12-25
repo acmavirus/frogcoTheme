@@ -1,6 +1,6 @@
 <?php
 /**
- * FrogcoTheme License API client compatible with thuc.app (/api/v1).
+ * Frogco License API client compatible with thuc.app (/api/v1).
  *
  * Connected endpoints:
  * - POST {base}/license/activate   { license_key (uuid), domain, plugin_slug, wp_version, plugin_version }
@@ -10,7 +10,7 @@
  * Override base URL in wp-config.php if needed:
  *   define( 'FROGCOTHEME_LICENSE_API_URL', 'https://thuc.app/api/v1' );
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.0.0
  */
 
@@ -33,7 +33,7 @@ function frogcotheme_get_license_api_url() {
 	}
 
 	/**
-	 * Filters the FrogcoTheme License API base URL.
+	 * Filters the Frogco License API base URL.
 	 *
 	 * @param string $url Base URL without trailing slash.
 	 */
@@ -98,7 +98,7 @@ function frogcotheme_license_api_request( $method, $endpoint, $payload ) {
 	if ( '' === $base_url ) {
 		return new WP_Error(
 			'missing_license_api',
-			__( 'Chưa cấu hình địa chỉ máy chủ bản quyền.', 'frogcotheme' )
+			__( 'Chưa cấu hình địa chỉ máy chủ bản quyền.', 'frogco' )
 		);
 	}
 
@@ -133,7 +133,7 @@ function frogcotheme_license_api_request( $method, $endpoint, $payload ) {
 			'invalid_license_response',
 			sprintf(
 				/* translators: %d: HTTP status code */
-				__( 'Phản hồi từ máy chủ bản quyền không hợp lệ (HTTP %d).', 'frogcotheme' ),
+				__( 'Phản hồi từ máy chủ bản quyền không hợp lệ (HTTP %d).', 'frogco' ),
 				$code
 			)
 		);
@@ -150,6 +150,10 @@ function frogcotheme_license_api_request( $method, $endpoint, $payload ) {
  */
 function frogcotheme_get_product_slug() {
 	$slug = get_stylesheet();
+	if ( 'frogco' === $slug ) {
+		// Keep the registered license product when installing the renamed package.
+		$slug = 'frogcoTheme';
+	}
 	if ( defined( 'FROGCOTHEME_PRODUCT_SLUG' ) && is_string( FROGCOTHEME_PRODUCT_SLUG ) && '' !== trim( FROGCOTHEME_PRODUCT_SLUG ) ) {
 		$slug = trim( FROGCOTHEME_PRODUCT_SLUG );
 	}
@@ -176,7 +180,7 @@ function frogcotheme_remote_verify_license( $result, $license_key ) {
 	if ( ! preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $license_key ) ) {
 		return array(
 			'valid'   => false,
-			'message' => __( 'Định dạng mã bản quyền không hợp lệ (phải là UUID).', 'frogcotheme' ),
+			'message' => __( 'Định dạng mã bản quyền không hợp lệ (phải là UUID).', 'frogco' ),
 		);
 	}
 
@@ -207,7 +211,7 @@ function frogcotheme_remote_verify_license( $result, $license_key ) {
 		return array(
 			'valid'       => true,
 			'license_key' => $license_key,
-			'message'     => __( 'Đã kích hoạt bản quyền thành công.', 'frogcotheme' ),
+			'message'     => __( 'Đã kích hoạt bản quyền thành công.', 'frogco' ),
 			'expires_at'  => ! empty( $response['expires_at'] ) ? sanitize_text_field( (string) $response['expires_at'] ) : '',
 			'is_lifetime' => ! empty( $response['is_lifetime'] ),
 			'product'     => ! empty( $response['product'] ) ? sanitize_text_field( (string) $response['product'] ) : '',
@@ -223,7 +227,7 @@ function frogcotheme_remote_verify_license( $result, $license_key ) {
 
 	return array(
 		'valid'   => false,
-		'message' => '' !== $error_msg ? $error_msg : __( 'Mã bản quyền không hợp lệ hoặc đã hết hạn.', 'frogcotheme' ),
+		'message' => '' !== $error_msg ? $error_msg : __( 'Mã bản quyền không hợp lệ hoặc đã hết hạn.', 'frogco' ),
 	);
 }
 add_filter( 'frogcotheme_verify_license', 'frogcotheme_remote_verify_license', 10, 2 );
@@ -256,12 +260,15 @@ add_action( 'frogcotheme_deactivate_license', 'frogcotheme_remote_deactivate_lic
  * Schedules a daily license status check when a license is active.
  */
 function frogcotheme_schedule_license_check() {
+	$scheduled = wp_next_scheduled( 'frogcotheme_daily_license_check' );
 	if ( '' === frogcotheme_get_license_api_url() || ! frogcotheme_is_license_active() ) {
-		wp_clear_scheduled_hook( 'frogcotheme_daily_license_check' );
+		if ( $scheduled ) {
+			wp_clear_scheduled_hook( 'frogcotheme_daily_license_check' );
+		}
 		return;
 	}
 
-	if ( ! wp_next_scheduled( 'frogcotheme_daily_license_check' ) ) {
+	if ( ! $scheduled ) {
 		wp_schedule_event( time() + DAY_IN_SECONDS, 'daily', 'frogcotheme_daily_license_check' );
 	}
 }
@@ -399,7 +406,7 @@ function frogcotheme_handle_oauth_callback() {
 			'frogcotheme_oauth_notice_' . get_current_user_id(),
 			array(
 				'type'    => 'error',
-				'message' => __( 'Phiên xác thực không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.', 'frogcotheme' ),
+				'message' => __( 'Phiên xác thực không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.', 'frogco' ),
 			),
 			60
 		);
@@ -413,7 +420,7 @@ function frogcotheme_handle_oauth_callback() {
 			'frogcotheme_oauth_notice_' . get_current_user_id(),
 			array(
 				'type'    => 'error',
-				'message' => __( 'Mã bản quyền nhận về không hợp lệ.', 'frogcotheme' ),
+				'message' => __( 'Mã bản quyền nhận về không hợp lệ.', 'frogco' ),
 			),
 			60
 		);
@@ -436,7 +443,7 @@ function frogcotheme_handle_oauth_callback() {
 	if ( is_wp_error( $response ) || empty( $response['valid'] ) ) {
 		$err = is_wp_error( $response )
 			? $response->get_error_message()
-			: ( ! empty( $response['error'] ) ? sanitize_text_field( (string) $response['error'] ) : __( 'Không thể xác thực mã bản quyền vừa nhận.', 'frogcotheme' ) );
+			: ( ! empty( $response['error'] ) ? sanitize_text_field( (string) $response['error'] ) : __( 'Không thể xác thực mã bản quyền vừa nhận.', 'frogco' ) );
 
 		set_transient(
 			'frogcotheme_oauth_notice_' . get_current_user_id(),
@@ -469,7 +476,7 @@ function frogcotheme_handle_oauth_callback() {
 		'frogcotheme_oauth_notice_' . get_current_user_id(),
 		array(
 			'type'    => 'success',
-			'message' => __( 'Đã kích hoạt bản quyền thành công.', 'frogcotheme' ),
+			'message' => __( 'Đã kích hoạt bản quyền thành công.', 'frogco' ),
 		),
 		60
 	);

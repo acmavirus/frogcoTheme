@@ -4,7 +4,7 @@
  *
  * Route: /wp-admin/admin.php?page=frogcotheme-editor&mode=header|body|footer
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.2.0
  */
 
@@ -37,8 +37,8 @@ function frogcotheme_get_editor_url( $mode = 'header' ) {
 function frogcotheme_register_editor_route() {
 	add_submenu_page(
 		'options.php', // Hidden from WP sidebar menu.
-		__( 'FrogcoTheme Editor', 'frogcotheme' ),
-		__( 'FrogcoTheme Editor', 'frogcotheme' ),
+		__( 'Frogco Editor', 'frogco' ),
+		__( 'Frogco Editor', 'frogco' ),
 		'manage_options',
 		'frogcotheme-editor',
 		'__return_empty_string'
@@ -55,7 +55,7 @@ function frogcotheme_render_standalone_editor() {
 	}
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'Bạn không có quyền truy cập trình chỉnh sửa giao diện.', 'frogcotheme' ), 403 );
+		wp_die( esc_html__( 'Bạn không có quyền truy cập trình chỉnh sửa giao diện.', 'frogco' ), '', array( 'response' => 403 ) );
 	}
 
 	$raw_mode    = isset( $_GET['mode'] ) ? sanitize_key( wp_unslash( $_GET['mode'] ) ) : 'header';
@@ -87,7 +87,7 @@ function frogcotheme_render_standalone_editor() {
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title><?php echo esc_html( sprintf( __( 'FrogcoTheme Studio — %s Editor', 'frogcotheme' ), ucfirst( $mode ) ) ); ?></title>
+	<title><?php echo esc_html( sprintf( __( 'Frogco Studio — %s Editor', 'frogco' ), ucfirst( $mode ) ) ); ?></title>
 	<link rel="stylesheet" href="<?php echo esc_url( $dash_url ); ?>" />
 	<link rel="stylesheet" href="<?php echo esc_url( $admin_css ); ?>" />
 	<link rel="stylesheet" href="<?php echo esc_url( $editor_css ); ?>" />
@@ -97,16 +97,16 @@ function frogcotheme_render_standalone_editor() {
 		<!-- Top Studio Toolbar -->
 		<header class="ft-studio__bar">
 			<div class="ft-studio__left">
-				<a href="<?php echo esc_url( $admin_url ); ?>" class="ft-studio__back" title="<?php esc_attr_e( 'Quay lại cài đặt FrogcoTheme', 'frogcotheme' ); ?>">
+				<a href="<?php echo esc_url( $admin_url ); ?>" class="ft-studio__back" title="<?php esc_attr_e( 'Quay lại cài đặt Frogco', 'frogco' ); ?>">
 					<span class="dashicons dashicons-arrow-left-alt2" aria-hidden="true"></span>
-					<span><?php esc_html_e( 'Admin', 'frogcotheme' ); ?></span>
+					<span><?php esc_html_e( 'Admin', 'frogco' ); ?></span>
 				</a>
 				<span class="ft-studio__divider" aria-hidden="true"></span>
 				<span class="ft-logo-mark ft-logo-mark--sm" aria-hidden="true">F</span>
-				<span class="ft-studio__title">FrogcoTheme Studio</span>
+				<span class="ft-studio__title">Frogco Studio</span>
 			</div>
 
-			<nav class="ft-studio__modes" aria-label="<?php esc_attr_e( 'Chọn trình chỉnh sửa', 'frogcotheme' ); ?>">
+			<nav class="ft-studio__modes" aria-label="<?php esc_attr_e( 'Chọn trình chỉnh sửa', 'frogco' ); ?>">
 				<button type="button" class="ft-mode-btn <?php echo 'header' === $mode ? 'is-active' : ''; ?>" data-mode-switch="header">
 					<span class="dashicons dashicons-table-row-before" aria-hidden="true"></span>
 					<span>Header</span>
@@ -118,7 +118,7 @@ function frogcotheme_render_standalone_editor() {
 			</nav>
 
 			<div class="ft-studio__right">
-				<div class="ft-devices" role="group" aria-label="<?php esc_attr_e( 'Kích thước xem trước', 'frogcotheme' ); ?>">
+				<div class="ft-devices" role="group" aria-label="<?php esc_attr_e( 'Kích thước xem trước', 'frogco' ); ?>">
 					<button type="button" class="ft-device-btn is-active" data-device="desktop" title="Desktop">
 						<span class="dashicons dashicons-desktop" aria-hidden="true"></span>
 					</button>
@@ -129,13 +129,13 @@ function frogcotheme_render_standalone_editor() {
 						<span class="dashicons dashicons-smartphone" aria-hidden="true"></span>
 					</button>
 				</div>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener noreferrer" class="ft-studio__icon-btn" title="<?php esc_attr_e( 'Mở trang web', 'frogcotheme' ); ?>">
+				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener noreferrer" class="ft-studio__icon-btn" title="<?php esc_attr_e( 'Mở trang web', 'frogco' ); ?>">
 					<span class="dashicons dashicons-external" aria-hidden="true"></span>
 				</a>
-				<button type="button" class="ft-studio__reset ft-builder-reset"><?php esc_html_e( 'Đặt lại', 'frogcotheme' ); ?></button>
+				<button type="button" class="ft-studio__reset ft-builder-reset"><?php esc_html_e( 'Đặt lại', 'frogco' ); ?></button>
 				<button type="button" class="ft-studio__save ft-builder-save" id="ft-studio-save">
 					<span class="dashicons dashicons-saved" aria-hidden="true"></span>
-					<span><?php esc_html_e( 'Lưu thay đổi', 'frogcotheme' ); ?></span>
+					<span><?php esc_html_e( 'Lưu thay đổi', 'frogco' ); ?></span>
 				</button>
 			</div>
 		</header>
@@ -155,11 +155,11 @@ function frogcotheme_render_standalone_editor() {
 			<!-- Right Live Preview Canvas -->
 			<main class="ft-studio__canvas" data-device="desktop">
 				<div class="ft-preview-frame-wrap">
-					<div class="ft-preview-loader" id="ft-preview-loader"><?php esc_html_e( 'Đang tải bản xem trước...', 'frogcotheme' ); ?></div>
+					<div class="ft-preview-loader" id="ft-preview-loader"><?php esc_html_e( 'Đang tải bản xem trước...', 'frogco' ); ?></div>
 					<iframe
 						id="ft-preview-iframe"
 						src="<?php echo esc_url( $preview_url ); ?>"
-						title="<?php esc_attr_e( 'Xem trước trực tiếp trang web', 'frogcotheme' ); ?>"
+						title="<?php esc_attr_e( 'Xem trước trực tiếp trang web', 'frogco' ); ?>"
 					></iframe>
 				</div>
 			</main>

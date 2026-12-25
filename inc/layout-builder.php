@@ -1,11 +1,11 @@
 <?php
 /**
- * FrogcoTheme Layout Builder Engine (Header, Body, Footer).
+ * Frogco Layout Builder Engine (Header, Body, Footer).
  *
  * Provides Flatsome-style 3-row Header Builder, HTML5 Body/Main Layout Editor,
  * and Multi-column Footer Builder with full front-end rendering.
  *
- * @package FrogcoTheme
+ * @package Frogco
  * @since 1.1.0
  */
 
@@ -22,15 +22,15 @@ define( 'FROGCOTHEME_BUILDER_KEY', 'frogcotheme_builder' );
  */
 function frogcotheme_get_header_elements() {
 	return array(
-		'logo'        => array( 'label' => __( 'Logo', 'frogcotheme' ), 'icon' => 'dashicons-format-image' ),
-		'nav'         => array( 'label' => __( 'Menu chính', 'frogcotheme' ), 'icon' => 'dashicons-menu' ),
-		'search'      => array( 'label' => __( 'Tìm kiếm', 'frogcotheme' ), 'icon' => 'dashicons-search' ),
-		'phone'       => array( 'label' => __( 'Điện thoại', 'frogcotheme' ), 'icon' => 'dashicons-phone' ),
-		'email'       => array( 'label' => __( 'Email', 'frogcotheme' ), 'icon' => 'dashicons-email' ),
-		'social'      => array( 'label' => __( 'Mạng xã hội', 'frogcotheme' ), 'icon' => 'dashicons-share' ),
-		'cta'         => array( 'label' => __( 'Nút CTA', 'frogcotheme' ), 'icon' => 'dashicons-button' ),
-		'topbar_text' => array( 'label' => __( 'Thông báo', 'frogcotheme' ), 'icon' => 'dashicons-megaphone' ),
-		'html'        => array( 'label' => __( 'HTML tùy chỉnh', 'frogcotheme' ), 'icon' => 'dashicons-html' ),
+		'logo'        => array( 'label' => __( 'Logo', 'frogco' ), 'icon' => 'dashicons-format-image' ),
+		'nav'         => array( 'label' => __( 'Menu chính', 'frogco' ), 'icon' => 'dashicons-menu' ),
+		'search'      => array( 'label' => __( 'Tìm kiếm', 'frogco' ), 'icon' => 'dashicons-search' ),
+		'phone'       => array( 'label' => __( 'Điện thoại', 'frogco' ), 'icon' => 'dashicons-phone' ),
+		'email'       => array( 'label' => __( 'Email', 'frogco' ), 'icon' => 'dashicons-email' ),
+		'social'      => array( 'label' => __( 'Mạng xã hội', 'frogco' ), 'icon' => 'dashicons-share' ),
+		'cta'         => array( 'label' => __( 'Nút CTA', 'frogco' ), 'icon' => 'dashicons-button' ),
+		'topbar_text' => array( 'label' => __( 'Thông báo', 'frogco' ), 'icon' => 'dashicons-megaphone' ),
+		'html'        => array( 'label' => __( 'HTML tùy chỉnh', 'frogco' ), 'icon' => 'dashicons-html' ),
 	);
 }
 
@@ -41,13 +41,13 @@ function frogcotheme_get_header_elements() {
  */
 function frogcotheme_get_footer_elements() {
 	return array(
-		'logo'      => array( 'label' => __( 'Logo', 'frogcotheme' ), 'icon' => 'dashicons-format-image' ),
-		'tagline'   => array( 'label' => __( 'Khẩu hiệu', 'frogcotheme' ), 'icon' => 'dashicons-text' ),
-		'contact'   => array( 'label' => __( 'Liên hệ', 'frogcotheme' ), 'icon' => 'dashicons-phone' ),
-		'social'    => array( 'label' => __( 'Mạng xã hội', 'frogcotheme' ), 'icon' => 'dashicons-share' ),
-		'menu'      => array( 'label' => __( 'Menu Footer', 'frogcotheme' ), 'icon' => 'dashicons-list-view' ),
-		'copyright' => array( 'label' => __( 'Bản quyền', 'frogcotheme' ), 'icon' => 'dashicons-awards' ),
-		'html'      => array( 'label' => __( 'HTML tùy chỉnh', 'frogcotheme' ), 'icon' => 'dashicons-html' ),
+		'logo'      => array( 'label' => __( 'Logo', 'frogco' ), 'icon' => 'dashicons-format-image' ),
+		'tagline'   => array( 'label' => __( 'Khẩu hiệu', 'frogco' ), 'icon' => 'dashicons-text' ),
+		'contact'   => array( 'label' => __( 'Liên hệ', 'frogco' ), 'icon' => 'dashicons-phone' ),
+		'social'    => array( 'label' => __( 'Mạng xã hội', 'frogco' ), 'icon' => 'dashicons-share' ),
+		'menu'      => array( 'label' => __( 'Menu Footer', 'frogco' ), 'icon' => 'dashicons-list-view' ),
+		'copyright' => array( 'label' => __( 'Bản quyền', 'frogco' ), 'icon' => 'dashicons-awards' ),
+		'html'      => array( 'label' => __( 'HTML tùy chỉnh', 'frogco' ), 'icon' => 'dashicons-html' ),
 	);
 }
 
@@ -59,20 +59,20 @@ function frogcotheme_get_footer_elements() {
 function frogcotheme_get_body_sections() {
 	return array(
 		'hero'       => array(
-			'label' => __( 'Hero Banner', 'frogcotheme' ),
-			'desc'  => __( 'Tiêu đề lớn, mô tả ngắn và nút hành động chính.', 'frogcotheme' ),
+			'label' => __( 'Hero Banner', 'frogco' ),
+			'desc'  => __( 'Tiêu đề lớn, mô tả ngắn và nút hành động chính.', 'frogco' ),
 		),
 		'features'   => array(
-			'label' => __( 'Khối tính năng (3 cột)', 'frogcotheme' ),
-			'desc'  => __( 'Trình bày 3 điểm nổi bật theo kiểu Icon Box.', 'frogcotheme' ),
+			'label' => __( 'Khối tính năng (3 cột)', 'frogco' ),
+			'desc'  => __( 'Trình bày 3 điểm nổi bật theo kiểu Icon Box.', 'frogco' ),
 		),
 		'content'    => array(
-			'label' => __( 'Nội dung / Bài viết chính', 'frogcotheme' ),
-			'desc'  => __( 'Vùng <article> hiển thị nội dung WordPress.', 'frogcotheme' ),
+			'label' => __( 'Nội dung / Bài viết chính', 'frogco' ),
+			'desc'  => __( 'Vùng <article> hiển thị nội dung WordPress.', 'frogco' ),
 		),
 		'cta_banner' => array(
-			'label' => __( 'Banner kêu gọi hành động', 'frogcotheme' ),
-			'desc'  => __( 'Khối CTA toàn chiều rộng trước Footer.', 'frogcotheme' ),
+			'label' => __( 'Banner kêu gọi hành động', 'frogco' ),
+			'desc'  => __( 'Khối CTA toàn chiều rộng trước Footer.', 'frogco' ),
 		),
 	);
 }
@@ -86,7 +86,7 @@ function frogcotheme_get_default_builder() {
 	return array(
 		'header' => array(
 			'preset'      => 'classic',
-			'cta_label'   => __( 'Liên hệ ngay', 'frogcotheme' ),
+			'cta_label'   => __( 'Liên hệ ngay', 'frogco' ),
 			'cta_url'     => '#contact',
 			'custom_html' => '',
 			'rows'        => array(
@@ -145,12 +145,12 @@ function frogcotheme_get_default_builder() {
 				array( 'id' => 'content', 'enabled' => true ),
 				array( 'id' => 'cta_banner', 'enabled' => false ),
 			),
-			'hero_title'       => __( 'Xây dựng website hiện đại với FrogcoTheme', 'frogcotheme' ),
-			'hero_subtitle'    => __( 'Nhẹ, chuẩn SEO, HTML5 ngữ nghĩa và tùy biến Header / Body / Footer trực quan.', 'frogcotheme' ),
-			'hero_cta_text'    => __( 'Khám phá ngay', 'frogcotheme' ),
+			'hero_title'       => __( 'Xây dựng website hiện đại với Frogco', 'frogco' ),
+			'hero_subtitle'    => __( 'Nhẹ, chuẩn SEO, HTML5 ngữ nghĩa và tùy biến Header / Body / Footer trực quan.', 'frogco' ),
+			'hero_cta_text'    => __( 'Khám phá ngay', 'frogco' ),
 			'hero_cta_url'     => '#main-content',
-			'cta_title'        => __( 'Sẵn sàng triển khai dự án của bạn?', 'frogcotheme' ),
-			'cta_text'         => __( 'Liên hệ với chúng tôi ngay', 'frogcotheme' ),
+			'cta_title'        => __( 'Sẵn sàng triển khai dự án của bạn?', 'frogco' ),
+			'cta_text'         => __( 'Liên hệ với chúng tôi ngay', 'frogco' ),
 			'cta_url'          => '#contact',
 		),
 		'footer' => array(
@@ -163,9 +163,9 @@ function frogcotheme_get_default_builder() {
 			'bottom_color' => '#4B5563',
 			'col_titles'   => array(
 				'col_1' => '',
-				'col_2' => __( 'Liên hệ', 'frogcotheme' ),
-				'col_3' => __( 'Kết nối', 'frogcotheme' ),
-				'col_4' => __( 'Thông tin', 'frogcotheme' ),
+				'col_2' => __( 'Liên hệ', 'frogco' ),
+				'col_3' => __( 'Kết nối', 'frogco' ),
+				'col_4' => __( 'Thông tin', 'frogco' ),
 			),
 			'col_html'     => array(
 				'col_1' => '',
@@ -415,8 +415,8 @@ function frogcotheme_sanitize_builder( $input ) {
 function frogcotheme_register_builder_menus() {
 	register_nav_menus(
 		array(
-			'primary' => __( 'Menu chính (Header)', 'frogcotheme' ),
-			'footer'  => __( 'Menu chân trang (Footer)', 'frogcotheme' ),
+			'primary' => __( 'Menu chính (Header)', 'frogco' ),
+			'footer'  => __( 'Menu chân trang (Footer)', 'frogco' ),
 		)
 	);
 }
@@ -438,14 +438,6 @@ function frogcotheme_builder_body_classes( $classes ) {
 	return $classes;
 }
 add_filter( 'body_class', 'frogcotheme_builder_body_classes' );
-
-/**
- * Outputs skip-to-content accessibility link right after <body>.
- */
-function frogcotheme_render_skip_link() {
-	echo '<a class="skip-link screen-reader-text" href="#main-content">' . esc_html__( 'Bỏ qua đến nội dung chính', 'frogcotheme' ) . '</a>';
-}
-add_action( 'wp_body_open', 'frogcotheme_render_skip_link', 1 );
 
 /**
  * Hides the WordPress Admin Bar inside the standalone Studio live preview iframe.
@@ -519,6 +511,33 @@ function frogcotheme_enqueue_builder_styles() {
 add_action( 'wp_enqueue_scripts', 'frogcotheme_enqueue_builder_styles', 25 );
 
 /**
+ * Places the configured widget area alongside the theme's main landmark.
+ *
+ * @param string $content Rendered block content.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function frogcotheme_render_main_sidebar( $content, $block ) {
+	if ( is_admin() || 'main' !== ( $block['attrs']['tagName'] ?? '' ) || ! is_active_sidebar( 'ft-sidebar-primary' ) ) {
+		return $content;
+	}
+
+	$classes = preg_split( '/\s+/', $block['attrs']['className'] ?? '' );
+	if ( ! in_array( 'ft-site-main', $classes, true ) ) {
+		return $content;
+	}
+
+	$position = frogcotheme_get_builder_settings()['body']['sidebar_position'];
+	if ( ! in_array( $position, array( 'left', 'right' ), true ) ) {
+		return $content;
+	}
+
+	return '<div class="ft-main-with-sidebar ft-main-with-sidebar--' . esc_attr( $position ) . '">'
+		. $content . frogcotheme_sidebar_shortcode( array() ) . '</div>';
+}
+add_filter( 'render_block_core/group', 'frogcotheme_render_main_sidebar', 10, 2 );
+
+/**
  * Renders a single Header Builder element using semantic HTML5.
  *
  * @param string              $element Element key.
@@ -537,7 +556,7 @@ function frogcotheme_render_header_element( $element, $header ) {
 						'theme_location' => 'primary',
 						'container'      => 'nav',
 						'container_class'=> 'ft-primary-nav',
-						'container_aria_label' => __( 'Menu chính', 'frogcotheme' ),
+						'container_aria_label' => __( 'Menu chính', 'frogco' ),
 						'menu_class'     => 'ft-nav-list',
 						'echo'           => false,
 						'depth'          => 3,
@@ -554,7 +573,7 @@ function frogcotheme_render_header_element( $element, $header ) {
 				)
 			);
 			return '' !== $pages
-				? '<nav class="ft-primary-nav" aria-label="' . esc_attr__( 'Menu chính', 'frogcotheme' ) . '"><ul class="ft-nav-list">' . $pages . '</ul></nav>'
+				? '<nav class="ft-primary-nav" aria-label="' . esc_attr__( 'Menu chính', 'frogco' ) . '"><ul class="ft-nav-list">' . $pages . '</ul></nav>'
 				: '';
 
 		case 'search':
@@ -565,8 +584,8 @@ function frogcotheme_render_header_element( $element, $header ) {
 				. '<button type="submit" class="ft-header-search__btn" aria-label="%2$s">&#128269;</button>'
 				. '</form>',
 				esc_url( home_url( '/' ) ),
-				esc_attr__( 'Tìm kiếm', 'frogcotheme' ),
-				esc_attr__( 'Tìm bài viết...', 'frogcotheme' ),
+				esc_attr__( 'Tìm kiếm', 'frogco' ),
+				esc_attr__( 'Tìm bài viết...', 'frogco' ),
 				esc_attr( get_search_query() )
 			);
 
@@ -669,7 +688,7 @@ function frogcotheme_render_footer_element( $element, $col_key, $footer ) {
 						'theme_location'       => 'footer',
 						'container'            => 'nav',
 						'container_class'      => 'ft-footer-nav',
-						'container_aria_label' => __( 'Menu chân trang', 'frogcotheme' ),
+						'container_aria_label' => __( 'Menu chân trang', 'frogco' ),
 						'menu_class'           => 'ft-footer-menu',
 						'echo'                 => false,
 						'depth'                => 1,
@@ -755,19 +774,19 @@ function frogcotheme_render_breadcrumbs() {
 	}
 
 	$items   = array();
-	$items[] = '<li><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Trang chủ', 'frogcotheme' ) . '</a></li>';
+	$items[] = '<li><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Trang chủ', 'frogco' ) . '</a></li>';
 
 	if ( is_singular() ) {
 		$items[] = '<li aria-current="page">' . esc_html( get_the_title() ) . '</li>';
 	} elseif ( is_archive() ) {
 		$items[] = '<li aria-current="page">' . esc_html( wp_strip_all_tags( get_the_archive_title() ) ) . '</li>';
 	} elseif ( is_search() ) {
-		$items[] = '<li aria-current="page">' . esc_html__( 'Tìm kiếm', 'frogcotheme' ) . '</li>';
+		$items[] = '<li aria-current="page">' . esc_html__( 'Tìm kiếm', 'frogco' ) . '</li>';
 	} elseif ( is_404() ) {
 		$items[] = '<li aria-current="page">404</li>';
 	}
 
-	return '<nav class="ft-breadcrumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'frogcotheme' ) . '"><ol>' . implode( '', $items ) . '</ol></nav>';
+	return '<nav class="ft-breadcrumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'frogco' ) . '"><ol>' . implode( '', $items ) . '</ol></nav>';
 }
 add_shortcode( 'frogco_breadcrumbs', 'frogcotheme_render_breadcrumbs' );
 
@@ -787,7 +806,7 @@ function frogcotheme_render_home_sections() {
 		}
 		if ( 'hero' === $section['id'] ) {
 			?>
-			<section class="ft-section ft-section--hero" aria-label="<?php esc_attr_e( 'Hero', 'frogcotheme' ); ?>">
+			<section class="ft-section ft-section--hero" aria-label="<?php esc_attr_e( 'Hero', 'frogco' ); ?>">
 				<div class="ft-container ft-hero">
 					<h1><?php echo esc_html( $body['hero_title'] ); ?></h1>
 					<?php if ( '' !== trim( (string) $body['hero_subtitle'] ) ) : ?>
@@ -801,26 +820,26 @@ function frogcotheme_render_home_sections() {
 			<?php
 		} elseif ( 'features' === $section['id'] ) {
 			?>
-			<section class="ft-section ft-section--features" aria-label="<?php esc_attr_e( 'Tính năng nổi bật', 'frogcotheme' ); ?>">
+			<section class="ft-section ft-section--features" aria-label="<?php esc_attr_e( 'Tính năng nổi bật', 'frogco' ); ?>">
 				<div class="ft-container ft-features-grid">
 					<article class="ft-feature-card">
-						<h2><?php esc_html_e( 'Chuẩn HTML5 & WordPress', 'frogcotheme' ); ?></h2>
-						<p><?php esc_html_e( 'Cấu trúc semantic <header>, <main>, <article>, <footer> tối ưu khả năng truy cập và SEO.', 'frogcotheme' ); ?></p>
+						<h2><?php esc_html_e( 'Chuẩn HTML5 & WordPress', 'frogco' ); ?></h2>
+						<p><?php esc_html_e( 'Cấu trúc semantic <header>, <main>, <article>, <footer> tối ưu khả năng truy cập và SEO.', 'frogco' ); ?></p>
 					</article>
 					<article class="ft-feature-card">
-						<h2><?php esc_html_e( 'Tùy biến trực quan', 'frogcotheme' ); ?></h2>
-						<p><?php esc_html_e( 'Chỉnh sửa bố cục 3 hàng Header, Body và lưới Footer ngay trong trang quản trị.', 'frogcotheme' ); ?></p>
+						<h2><?php esc_html_e( 'Tùy biến trực quan', 'frogco' ); ?></h2>
+						<p><?php esc_html_e( 'Chỉnh sửa bố cục 3 hàng Header, Body và lưới Footer ngay trong trang quản trị.', 'frogco' ); ?></p>
 					</article>
 					<article class="ft-feature-card">
-						<h2><?php esc_html_e( 'Nhẹ & Tốc độ cao', 'frogcotheme' ); ?></h2>
-						<p><?php esc_html_e( 'Không kèm thư viện nặng thừa thãi, sẵn sàng triển khai thực tế trên mọi hosting.', 'frogcotheme' ); ?></p>
+						<h2><?php esc_html_e( 'Nhẹ & Tốc độ cao', 'frogco' ); ?></h2>
+						<p><?php esc_html_e( 'Không kèm thư viện nặng thừa thãi, sẵn sàng triển khai thực tế trên mọi hosting.', 'frogco' ); ?></p>
 					</article>
 				</div>
 			</section>
 			<?php
 		} elseif ( 'cta_banner' === $section['id'] ) {
 			?>
-			<section class="ft-section ft-section--cta" aria-label="<?php esc_attr_e( 'Kêu gọi hành động', 'frogcotheme' ); ?>">
+			<section class="ft-section ft-section--cta" aria-label="<?php esc_attr_e( 'Kêu gọi hành động', 'frogco' ); ?>">
 				<div class="ft-container ft-cta-banner">
 					<h2><?php echo esc_html( $body['cta_title'] ); ?></h2>
 					<?php if ( '' !== trim( (string) $body['cta_text'] ) ) : ?>
@@ -843,13 +862,13 @@ function frogcotheme_ajax_save_builder() {
 	check_ajax_referer( 'frogcotheme_admin_nonce', 'nonce' );
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Bạn không có quyền thực hiện thao tác này.', 'frogcotheme' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'Bạn không có quyền thực hiện thao tác này.', 'frogco' ) ), 403 );
 	}
 
 	$raw_json = isset( $_POST['builder'] ) ? (string) wp_unslash( $_POST['builder'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in frogcotheme_sanitize_builder().
 	$decoded  = json_decode( $raw_json, true );
 	if ( ! is_array( $decoded ) ) {
-		wp_send_json_error( array( 'message' => __( 'Dữ liệu Layout Builder không hợp lệ.', 'frogcotheme' ) ), 400 );
+		wp_send_json_error( array( 'message' => __( 'Dữ liệu Layout Builder không hợp lệ.', 'frogco' ) ), 400 );
 	}
 
 	$current = frogcotheme_get_builder_settings();
@@ -891,7 +910,7 @@ function frogcotheme_ajax_save_builder() {
 
 	wp_send_json_success(
 		array(
-			'message' => __( 'Đã lưu cấu hình layout.', 'frogcotheme' ),
+			'message' => __( 'Đã lưu cấu hình layout.', 'frogco' ),
 			'builder' => $sanitized,
 		)
 	);
@@ -905,13 +924,13 @@ function frogcotheme_ajax_preview_builder() {
 	check_ajax_referer( 'frogcotheme_admin_nonce', 'nonce' );
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Không có quyền truy cập.', 'frogcotheme' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'Không có quyền truy cập.', 'frogco' ) ), 403 );
 	}
 
 	$raw_json = isset( $_POST['builder'] ) ? (string) wp_unslash( $_POST['builder'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$decoded  = json_decode( $raw_json, true );
 	if ( ! is_array( $decoded ) ) {
-		wp_send_json_error( array( 'message' => __( 'Dữ liệu không hợp lệ.', 'frogcotheme' ) ), 400 );
+		wp_send_json_error( array( 'message' => __( 'Dữ liệu không hợp lệ.', 'frogco' ) ), 400 );
 	}
 
 	$current = frogcotheme_get_builder_settings();
@@ -976,7 +995,7 @@ function frogcotheme_ajax_reset_builder() {
 	check_ajax_referer( 'frogcotheme_admin_nonce', 'nonce' );
 
 	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_send_json_error( array( 'message' => __( 'Bạn không có quyền thực hiện thao tác này.', 'frogcotheme' ) ), 403 );
+		wp_send_json_error( array( 'message' => __( 'Bạn không có quyền thực hiện thao tác này.', 'frogco' ) ), 403 );
 	}
 
 	$defaults = frogcotheme_get_default_builder();
@@ -984,7 +1003,7 @@ function frogcotheme_ajax_reset_builder() {
 
 	wp_send_json_success(
 		array(
-			'message' => __( 'Đã khôi phục bố cục mặc định.', 'frogcotheme' ),
+			'message' => __( 'Đã khôi phục bố cục mặc định.', 'frogco' ),
 			'builder' => $defaults,
 		)
 	);
